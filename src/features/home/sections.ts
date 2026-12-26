@@ -53,8 +53,8 @@ export const DASHBOARD_SECTIONS: DashboardSection[] = [
     stageLabel: "Stage 4",
     icon: Mail,
     plannedItems: [
-      "Hourly sync from Google Apps Script with safe retry while Render wakes up",
-      "Automatic sorting using Gemini with Groq as backup",
+      "Install your own Google Apps Script and connect with your personal sync token from Settings",
+      "Automatic sorting using your own Gemini key with your Groq key as backup",
       "Needs review flag and manual move between tabs",
     ],
   },
@@ -92,9 +92,9 @@ export const DASHBOARD_SECTIONS: DashboardSection[] = [
     stageLabel: "Stage 6",
     icon: GitBranch,
     plannedItems: [
-      "Connect GitHub token via environment variables",
+      "Connect your own read-only GitHub token in Settings",
       "View repos, commits, issues, and PRs in one place",
-      "Alert when the GitHub token expires",
+      "Alert when your GitHub token expires",
     ],
   },
 ];
@@ -111,7 +111,7 @@ export const TODAY_PLACEHOLDERS: TodayPlaceholder[] = [
     id: "weather",
     label: "Weather & rain warning",
     value: "Not connected yet",
-    note: "Open-Meteo weather arrives in Stage 2.",
+    note: "Uses your saved location from Settings (live Open-Meteo arrives in Stage 2).",
   },
   {
     id: "classes",

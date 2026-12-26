@@ -2,7 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublicSupabaseEnv } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/login", "/api/health", "/manifest.webmanifest", "/icon.svg"];
+const PUBLIC_PATHS = [
+  "/login",
+  "/auth/callback",
+  "/privacy",
+  "/api/health",
+  "/manifest.webmanifest",
+  "/icon.svg",
+];
 
 function isPublicPath(pathname: string): boolean {
   return PUBLIC_PATHS.some(
@@ -14,7 +21,7 @@ function isPublicPath(pathname: string): boolean {
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (pathname === "/api/health") {
+  if (pathname === "/api/health" || pathname === "/auth/callback") {
     return NextResponse.next();
   }
 

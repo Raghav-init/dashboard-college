@@ -23,6 +23,16 @@ export default function HomePage() {
         <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
           Your desk
         </h1>
+        <p className="text-sm text-ink-muted">
+          Add your personal API keys, Gmail sync token, and weather location in{" "}
+          <Link
+            href="/settings"
+            className="font-medium text-accent underline-offset-2 hover:underline"
+          >
+            Settings
+          </Link>
+          .
+        </p>
       </section>
 
       <AlertsPanel />

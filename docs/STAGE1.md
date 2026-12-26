@@ -89,8 +89,8 @@ Refresh `/`, confirm the alert appears **only** for your account, then click
 
 ## Status
 - [x] Docs updated for multi-user open-source rules
-- [ ] User approves code plan (`verified`)
-- [ ] Multi-user Stage 1 code, migration, `LICENSE`, and `.env.example` implemented
+- [x] User approves code plan (`verified`)
+- [x] Multi-user Stage 1 code, migration, `LICENSE`, and `.env.example` implemented
 - [ ] Tested locally by user (Google login, Settings key encryption, sync token, Privacy page, delete account)
 - [ ] Verified (`verified`) and committed to Git
 - [ ] Deployed to Render

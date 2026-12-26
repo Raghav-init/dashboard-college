@@ -1,5 +1,6 @@
 export const ALERT_KINDS = [
   "ai_limit",
+  "missing_api_key",
   "mails_waiting",
   "mail_sync_stopped",
   "upload_error",

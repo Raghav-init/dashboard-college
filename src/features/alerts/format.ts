@@ -2,6 +2,7 @@ import type { AlertKind, AlertSeverity } from "@/features/alerts/types";
 
 export const ALERT_KIND_LABELS: Record<AlertKind, string> = {
   ai_limit: "AI limit reached",
+  missing_api_key: "API key missing",
   mails_waiting: "Mails waiting",
   mail_sync_stopped: "Mail sync stopped",
   upload_error: "Upload error",

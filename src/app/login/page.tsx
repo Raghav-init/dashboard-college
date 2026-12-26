@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LayoutGrid, AlertTriangle } from "lucide-react";
+import { AlertTriangle, LayoutGrid } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import {
   Card,
@@ -9,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { LoginForm } from "@/features/auth/components/login-form";
+import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
 import { getMissingSupabaseEnvNames, isSupabaseConfigured } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -19,7 +20,11 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
+interface LoginPageProps {
+  searchParams: Promise<{ error?: string; deleted?: string }>;
+}
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
   const configured = isSupabaseConfigured();
 
   if (configured) {
@@ -35,7 +40,14 @@ export default async function LoginPage() {
     }
   }
 
+  const params = await searchParams;
   const missingVars = getMissingSupabaseEnvNames();
+  const callbackError =
+    params.error === "oauth"
+      ? "Google sign-in did not finish. Please try again."
+      : params.error === "config"
+        ? "Supabase is not configured yet. Add the required environment variables and restart."
+        : null;
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
@@ -49,21 +61,27 @@ export default async function LoginPage() {
               College Dashboard
             </h1>
             <p className="text-sm text-ink-muted">
-              Private workspace. Sign in with your account.
+              Open-source college workspace with your own data and API keys.
             </p>
           </div>
         </div>
 
         <Card>
           <CardHeader className="pb-4">
-            <CardTitle>Sign in</CardTitle>
+            <CardTitle>Sign in or create an account</CardTitle>
             <CardDescription>
-              Public sign-up is disabled. Use the account you created in
-              Supabase.
+              Uses Google only for your basic profile and email. We never ask
+              for Gmail permission here.
             </CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-4">
+            {params.deleted === "1" ? (
+              <Alert variant="ok">
+                Your account and dashboard data have been deleted.
+              </Alert>
+            ) : null}
+
             {!configured ? (
               <Alert variant="warning" className="flex items-start gap-2.5">
                 <AlertTriangle
@@ -81,15 +99,29 @@ export default async function LoginPage() {
                     </code>
                     , then restart the app. See{" "}
                     <code className="rounded bg-surface px-1 py-0.5 text-ink">
-                      docs/STAGE1.md
+                      README.md
                     </code>{" "}
-                    for steps.
+                    for setup steps.
                   </p>
                 </div>
               </Alert>
             ) : null}
 
-            <LoginForm disabled={!configured} />
+            <GoogleSignInButton
+              disabled={!configured}
+              initialError={callbackError}
+            />
+
+            <p className="text-center text-xs leading-relaxed text-ink-muted">
+              By continuing, you agree to how your data is handled in our{" "}
+              <Link
+                href="/privacy"
+                className="font-medium text-accent underline-offset-2 hover:underline"
+              >
+                Privacy policy
+              </Link>
+              .
+            </p>
           </CardContent>
         </Card>
       </div>

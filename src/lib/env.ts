@@ -37,3 +37,59 @@ export function getMissingSupabaseEnvNames(): string[] {
   }
   return missing;
 }
+
+export function getServiceRoleKey(): string | null {
+  const value = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  return value ? value : null;
+}
+
+export function parseEncryptionKey(raw: string | undefined): Buffer | null {
+  const trimmed = raw?.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  // Support 64-character hex string (32 bytes)
+  if (/^[0-9a-fA-F]{64}$/.test(trimmed)) {
+    return Buffer.from(trimmed, "hex");
+  }
+
+  // Support base64 string decoding to exactly 32 bytes
+  const decoded = Buffer.from(trimmed, "base64");
+  if (decoded.length === 32) {
+    return decoded;
+  }
+
+  return null;
+}
+
+export function getEncryptionKeyBuffer(): Buffer | null {
+  return parseEncryptionKey(process.env.ENCRYPTION_KEY);
+}
+
+export function getAppUrl(fallbackOrigin?: string): string {
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (configured) {
+    try {
+      const parsed = new URL(configured);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.origin;
+      }
+    } catch {
+      // Ignore invalid URL and fall back below.
+    }
+  }
+
+  if (fallbackOrigin) {
+    try {
+      const parsed = new URL(fallbackOrigin);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.origin;
+      }
+    } catch {
+      // Ignore invalid fallback.
+    }
+  }
+
+  return "http://localhost:3000";
+}

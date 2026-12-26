@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LayoutGrid } from "lucide-react";
+import { LayoutGrid, Settings } from "lucide-react";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 
 interface AppHeaderProps {
@@ -20,10 +20,17 @@ export function AppHeader({ userEmail }: AppHeaderProps) {
           <span className="text-sm sm:text-base">College Dashboard</span>
         </Link>
 
-        <div className="flex items-center gap-3">
-          <span className="hidden max-w-[220px] truncate text-xs text-ink-muted sm:inline">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <span className="hidden max-w-[200px] truncate text-xs text-ink-muted md:inline">
             {userEmail}
           </span>
+          <Link
+            href="/settings"
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 text-xs font-medium text-ink transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <Settings className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Settings</span>
+          </Link>
           <SignOutButton />
         </div>
       </div>

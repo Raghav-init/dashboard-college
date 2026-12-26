@@ -1,63 +1,49 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { loginSchema } from "@/features/auth/schema";
-import { getMissingSupabaseEnvNames } from "@/lib/env";
+import { getAppUrl, getMissingSupabaseEnvNames } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
-export interface LoginFormState {
+export interface GoogleSignInState {
   error: string | null;
-  email: string;
 }
 
-export async function signInAction(
-  _prevState: LoginFormState,
-  formData: FormData,
-): Promise<LoginFormState> {
-  const rawEmail = String(formData.get("email") ?? "");
-  const rawPassword = String(formData.get("password") ?? "");
-
-  const parsed = loginSchema.safeParse({
-    email: rawEmail,
-    password: rawPassword,
-  });
-
-  if (!parsed.success) {
-    return {
-      error: parsed.error.issues[0]?.message ?? "Check your email and password.",
-      email: rawEmail.trim(),
-    };
-  }
-
+export async function signInWithGoogleAction(
+  _prevState: GoogleSignInState,
+): Promise<GoogleSignInState> {
+  void _prevState;
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
     const missing = getMissingSupabaseEnvNames();
     return {
-      error: `Supabase is not configured yet. Missing in .env.local: ${missing.join(", ")}.`,
-      email: parsed.data.email,
+      error: `Supabase is not configured yet. Missing: ${missing.join(", ")}.`,
     };
   }
 
-  const { error } = await supabase.auth.signInWithPassword({
-    email: parsed.data.email,
-    password: parsed.data.password,
+  const headerStore = await headers();
+  const originHeader = headerStore.get("origin");
+  const baseUrl = getAppUrl(originHeader ?? undefined);
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${baseUrl}/auth/callback`,
+      scopes: "openid email profile",
+      queryParams: {
+        prompt: "select_account",
+      },
+    },
   });
 
-  if (error) {
-    const message =
-      error.message.toLowerCase().includes("invalid login credentials")
-        ? "Email or password did not match. Double-check your details and try again."
-        : error.message.toLowerCase().includes("email not confirmed")
-          ? "This email account is not confirmed yet. Enable Auto Confirm or confirm it in Supabase."
-          : "Could not sign in right now. Check your connection and Supabase settings.";
-
+  if (error || !data.url) {
     return {
-      error: message,
-      email: parsed.data.email,
+      error:
+        "Could not start Google sign-in. Confirm Google provider is enabled in Supabase Authentication.",
     };
   }
 
-  redirect("/");
+  redirect(data.url);
 }
 
 export async function signOutAction(): Promise<void> {
