@@ -20,7 +20,7 @@ export default function HomePage() {
     <div className="space-y-8">
       <section className="space-y-1">
         <p className="text-sm text-ink-muted">{formattedDate}</p>
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+        <h1 className="text-balance text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
           Your desk
         </h1>
         <p className="text-sm text-ink-muted">

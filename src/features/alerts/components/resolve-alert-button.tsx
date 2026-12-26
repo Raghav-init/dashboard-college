@@ -31,10 +31,10 @@ export function ResolveAlertButton({ alertId }: ResolveAlertButtonProps) {
         }}
       >
         <Check className="h-3.5 w-3.5" aria-hidden="true" />
-        <span>{isPending ? "Saving..." : "Mark resolved"}</span>
+        <span>{isPending ? "Saving…" : "Mark resolved"}</span>
       </Button>
       {error ? (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" aria-live="polite" className="text-xs text-danger">
           {error}
         </p>
       ) : null}

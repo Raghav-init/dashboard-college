@@ -15,7 +15,10 @@ export async function AlertsPanel() {
   if (result.status === "error") {
     return (
       <section aria-labelledby="alerts-heading" className="space-y-2.5">
-        <h2 id="alerts-heading" className="text-sm font-semibold text-ink">
+        <h2
+          id="alerts-heading"
+          className="scroll-mt-20 text-sm font-semibold text-ink"
+        >
           Alerts
         </h2>
         <Alert variant="error" className="flex items-start gap-3">
@@ -35,7 +38,10 @@ export async function AlertsPanel() {
   if (result.alerts.length === 0) {
     return (
       <section aria-labelledby="alerts-heading" className="space-y-2.5">
-        <h2 id="alerts-heading" className="text-sm font-semibold text-ink">
+        <h2
+          id="alerts-heading"
+          className="scroll-mt-20 text-sm font-semibold text-ink"
+        >
           Alerts
         </h2>
         <Alert variant="ok" className="flex items-center gap-2.5 py-2.5">
@@ -54,7 +60,10 @@ export async function AlertsPanel() {
   return (
     <section aria-labelledby="alerts-heading" className="space-y-2.5">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="alerts-heading" className="text-sm font-semibold text-ink">
+        <h2
+          id="alerts-heading"
+          className="scroll-mt-20 text-sm font-semibold text-ink"
+        >
           Alerts
         </h2>
         <Badge variant="warning" className="tabular-nums">
@@ -77,7 +86,7 @@ export async function AlertsPanel() {
               variant={variant}
               className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start"
             >
-              <div className="flex items-start gap-3">
+              <div className="flex min-w-0 items-start gap-3">
                 {item.severity === "error" ? (
                   <XCircle
                     className="mt-0.5 h-4 w-4 shrink-0 text-danger"
@@ -94,9 +103,11 @@ export async function AlertsPanel() {
                     aria-hidden="true"
                   />
                 )}
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-medium text-ink">{item.title}</p>
+                    <p className="break-words font-medium text-ink">
+                      {item.title}
+                    </p>
                     <Badge variant={getAlertBadgeVariant(item.severity)}>
                       {getAlertKindLabel(item.kind)}
                     </Badge>

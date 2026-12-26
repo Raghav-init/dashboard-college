@@ -316,15 +316,34 @@ export async function deleteAccountAction(
     };
   }
 
-  // Remove any stored files belonging to this user across all storage buckets.
+  // Remove all stored files belonging to this user across all storage buckets (including nested folders).
   const { data: buckets } = await admin.storage.listBuckets();
   if (buckets && buckets.length > 0) {
+    const collectPaths = async (
+      bucketName: string,
+      prefix: string,
+    ): Promise<string[]> => {
+      const { data: entries } = await admin.storage
+        .from(bucketName)
+        .list(prefix, { limit: 1000 });
+      if (!entries || entries.length === 0) return [];
+
+      const paths: string[] = [];
+      for (const entry of entries) {
+        const fullPath = `${prefix}/${entry.name}`;
+        // Supabase Storage represents folders as entries with null id
+        if (entry.id === null) {
+          paths.push(...(await collectPaths(bucketName, fullPath)));
+        } else {
+          paths.push(fullPath);
+        }
+      }
+      return paths;
+    };
+
     for (const bucket of buckets) {
-      const { data: files } = await admin.storage
-        .from(bucket.name)
-        .list(user.id, { limit: 1000 });
-      if (files && files.length > 0) {
-        const paths = files.map((file) => `${user.id}/${file.name}`);
+      const paths = await collectPaths(bucket.name, user.id);
+      if (paths.length > 0) {
         await admin.storage.from(bucket.name).remove(paths);
       }
     }

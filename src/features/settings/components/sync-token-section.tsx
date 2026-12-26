@@ -45,6 +45,14 @@ export function SyncTokenSection({ activeToken }: SyncTokenSectionProps) {
   };
 
   const handleRevoke = () => {
+    if (
+      typeof window !== "undefined" &&
+      !window.confirm(
+        "Revoke this Gmail sync token? Any Apps Script using it will stop syncing immediately.",
+      )
+    ) {
+      return;
+    }
     setError(null);
     setStatusMessage(null);
     setRevealedToken(null);
@@ -103,7 +111,10 @@ export function SyncTokenSection({ activeToken }: SyncTokenSectionProps) {
               Copy this token now—it will not be shown again
             </p>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <code className="block w-full overflow-x-auto rounded-md border border-line bg-surface px-3 py-2 text-xs text-ink">
+              <code
+                translate="no"
+                className="block w-full overflow-x-auto rounded-md border border-line bg-surface px-3 py-2 text-xs text-ink"
+              >
                 {revealedToken}
               </code>
               <Button
@@ -131,7 +142,7 @@ export function SyncTokenSection({ activeToken }: SyncTokenSectionProps) {
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
               {isPending
-                ? "Working..."
+                ? "Working…"
                 : activeToken
                   ? "Regenerate token"
                   : "Generate sync token"}

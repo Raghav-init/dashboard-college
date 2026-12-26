@@ -78,7 +78,9 @@ function ApiKeyRow({
           name="apiKey"
           type="password"
           autoComplete="off"
-          placeholder={saved ? "Paste a new key to replace" : meta.placeholder}
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={saved ? "Paste a new key to replace…" : `${meta.placeholder}…`}
           disabled={!encryptionConfigured || isSaving || isDeleting}
           required
         />
@@ -87,14 +89,21 @@ function ApiKeyRow({
             type="submit"
             disabled={!encryptionConfigured || isSaving || isDeleting}
           >
-            {isSaving ? "Saving..." : saved ? "Replace key" : "Save key"}
+            {isSaving ? "Saving…" : saved ? "Replace key" : "Save key"}
           </Button>
           {saved ? (
             <Button
               type="button"
               variant="outline"
+              aria-label={`Delete saved ${meta.name}`}
               disabled={isSaving || isDeleting}
               onClick={() => {
+                if (
+                  typeof window !== "undefined" &&
+                  !window.confirm(`Delete your saved ${meta.name}?`)
+                ) {
+                  return;
+                }
                 setDeleteError(null);
                 setDeleteMessage(null);
                 startDelete(async () => {
@@ -108,29 +117,29 @@ function ApiKeyRow({
               }}
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{isDeleting ? "Deleting..." : "Delete"}</span>
+              <span>{isDeleting ? "Deleting…" : "Delete"}</span>
             </Button>
           ) : null}
         </div>
       </form>
 
       {state.error ? (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" aria-live="polite" className="text-xs text-danger">
           {state.error}
         </p>
       ) : null}
       {state.ok && state.message ? (
-        <p role="status" className="text-xs text-ok">
+        <p role="status" aria-live="polite" className="text-xs text-ok">
           {state.message}
         </p>
       ) : null}
       {deleteError ? (
-        <p role="alert" className="text-xs text-danger">
+        <p role="alert" aria-live="polite" className="text-xs text-danger">
           {deleteError}
         </p>
       ) : null}
       {deleteMessage ? (
-        <p role="status" className="text-xs text-ok">
+        <p role="status" aria-live="polite" className="text-xs text-ok">
           {deleteMessage}
         </p>
       ) : null}

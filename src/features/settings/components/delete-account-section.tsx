@@ -82,6 +82,7 @@ export function DeleteAccountSection({
               name="confirmation"
               placeholder="DELETE"
               autoComplete="off"
+              spellCheck={false}
               disabled={!configured || isPending}
               required
             />
@@ -94,7 +95,7 @@ export function DeleteAccountSection({
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             <span>
-              {isPending ? "Deleting account..." : "Delete my account and data"}
+              {isPending ? "Deleting account…" : "Delete my account and data"}
             </span>
           </Button>
         </form>

@@ -26,8 +26,17 @@ export default async function DashboardLayout({
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-accent"
+      >
+        Skip to main content
+      </a>
       <AppHeader userEmail={user.email ?? "Signed in"} />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8"
+      >
         {children}
       </main>
       <footer className="border-t border-line bg-surface">

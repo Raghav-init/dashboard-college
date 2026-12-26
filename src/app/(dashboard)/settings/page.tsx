@@ -30,7 +30,7 @@ export default async function SettingsPage() {
       </div>
 
       <section className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+        <h1 className="text-balance text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
           Settings
         </h1>
         <p className="text-sm text-ink-muted">

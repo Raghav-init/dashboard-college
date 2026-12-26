@@ -21,7 +21,7 @@ export function SignOutButton() {
       }}
     >
       <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-      <span>{isPending ? "Signing out..." : "Sign out"}</span>
+      <span>{isPending ? "Signing out…" : "Sign out"}</span>
     </Button>
   );
 }

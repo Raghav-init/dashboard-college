@@ -96,18 +96,18 @@ export function WeatherLocationSection({
           </div>
 
           {state.error ? (
-            <p role="alert" className="text-xs text-danger">
+            <p role="alert" aria-live="polite" className="text-xs text-danger">
               {state.error}
             </p>
           ) : null}
           {state.ok && state.message ? (
-            <p role="status" className="text-xs text-ok">
+            <p role="status" aria-live="polite" className="text-xs text-ok">
               {state.message}
             </p>
           ) : null}
 
           <Button type="submit" disabled={isPending}>
-            {isPending ? "Saving..." : "Save location"}
+            {isPending ? "Saving…" : "Save location"}
           </Button>
         </form>
       </CardContent>

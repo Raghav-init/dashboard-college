@@ -20,8 +20,11 @@ export function AppHeader({ userEmail }: AppHeaderProps) {
           <span className="text-sm sm:text-base">College Dashboard</span>
         </Link>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <span className="hidden max-w-[200px] truncate text-xs text-ink-muted md:inline">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <span
+            translate="no"
+            className="hidden max-w-[200px] truncate text-xs text-ink-muted md:inline"
+          >
             {userEmail}
           </span>
           <Link
