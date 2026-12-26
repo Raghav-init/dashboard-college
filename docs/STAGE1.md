@@ -1,91 +1,79 @@
-# Stage 1: Setup, Login, Home Page, Alerts & Render Readiness
+# Stage 1: Multi-User Foundation, Google Login, Settings, Privacy & Render Readiness
 
-This document tracks **Stage 1** of the College Dashboard, aligned with [PLAN.md](./PLAN.md) and [AGENTS.md](../AGENTS.md).
+This document tracks **Stage 1** of the College Dashboard, updated to match the
+open-source, multi-user rules in [PLAN.md](./PLAN.md) and [AGENTS.md](../AGENTS.md).
 
 ## Goal
-Build a working, private, installable web app foundation ready to deploy to Render (free tier):
+Build a working, open-source, multi-user, installable web app foundation ready
+to deploy to Render (free tier) and fork publicly on GitHub:
 - Next.js (TypeScript) + Tailwind CSS + shadcn/ui-style shared components
-- Private email/password login using Supabase (public sign-up disabled)
-- Home page with the Alerts area, Today overview placeholders, and links to all 6 sections
-- Placeholder pages for Timetable, Syllabus, Mails, To-do, Exams, and GitHub (no broken links)
+- Public sign-up and sign-in with **Google via Supabase Auth** (basic profile
+  and email scopes only)
+- Home page with per-user Alerts area, Today overview placeholders, and links
+  to all sections
+- **Settings** page (`/settings`):
+  - Add, replace, or delete user's own **Gemini**, **Groq**, and **GitHub** keys
+  - Keys are encrypted on the server (AES-256-GCM using `ENCRYPTION_KEY`) before
+    storage; browser sees only the last 4 characters (`••••abcd`)
+  - Create, copy once, or revoke a **personal Gmail sync token** (only a
+    SHA-256 hash is stored in the database)
+  - Save per-user **weather location** (label, latitude, longitude)
+  - **Delete my account and data** action with clear confirmation
+- Public **Privacy** page (`/privacy`) explaining stored data, AI provider
+  processing, and that the site owner manages the database
+- Placeholder pages for Timetable, Syllabus, Mails, To-do, Exams, and GitHub
 - Health check endpoint (`/api/health`) and Render Blueprint (`render.yaml`)
-- Basic automated tests in `tests/`
+- MIT `LICENSE`, complete `.env.example`, and setup guide in [README.md](../README.md)
+- Automated unit tests in `tests/` (env checks, encryption round-trip, token
+  hashing, masking to last 4 chars, alert formatting, validation schemas)
 
 ## Out of scope (built in later stages)
-- Stage 2: Timetable document upload & weather (Open-Meteo)
+- Stage 2: Timetable document upload & live Open-Meteo weather using saved location
 - Stage 3: Syllabus tracker & checklist re-upload matching
-- Stage 4: Email sorting (Google Apps Script, Gemini, Groq backup)
+- Stage 4: Email sorting (per-user Apps Script, sync endpoint, Gemini + Groq backup)
 - Stage 5: To-do list & exam countdown
-- Stage 6: GitHub page & `/api/v1` API with API keys and JSON/CSV export
-- No subjects, teachers, rooms, or chapters are hardcoded anywhere.
-
-## Folder layout used in Stage 1
-```text
-src/app/                    pages, layout, /api/health, PWA manifest & icon
-src/features/auth/          login form, sign-out button, validation, server actions
-src/features/alerts/        alert types, Supabase queries, resolve action, alerts UI
-src/features/home/          section links, today slots, placeholder section page
-src/components/ui/          reusable UI primitives (button, card, input, label, badge, alert)
-src/lib/                    Supabase clients, env validation, cn helper, route guard helper
-supabase/migrations/        0001_stage1_alerts.sql
-tests/                      unit tests for env check, login validation, alert formatting
-docs/                       PLAN.md and STAGE1.md
-```
-
-Existing files kept untouched: `AGENTS.md`, `docs/`, `.agents/`, `skills-lock.json`, `output.md`.
-
-## Safety & privacy rules followed
-- Secret keys live only in `.env.local` (local) and Render environment variables (production).
-- `.gitignore` ignores `.env.local`, `.env*.local`, and `output.md`.
-- `.env.example` lists key names only, never real values.
-- No keys, tokens, or passwords are logged to the console.
-- Supabase Row Level Security (RLS) restricts `public.app_alerts` strictly to the signed-in user (`auth.uid() = user_id`).
-- If Supabase is unconfigured or a query fails, the UI shows a clear alert explaining the issue and next step.
+- Stage 6: GitHub page & `/api/v1` API with per-user API keys and JSON/CSV export
+- Nothing personal (subjects, teachers, rooms, chapters, locations) is hardcoded.
 
 ## Environment variables needed for Stage 1
-Put these in `.env.local` (copy from `.env.example`) and later in Render → Environment:
+Put real values only in `.env.local` (local) and Render → Environment:
 
-| Variable | Where to find it | Required? |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase Dashboard → Project Settings → API → Project URL | Yes |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase Dashboard → Project Settings → API → anon / publishable key | Yes |
-| `NEXT_PUBLIC_APP_URL` | `http://localhost:3000` locally, or your Render URL in production | Optional |
+| Variable | Secret? | Where to find / generate it | Required? |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Public | Supabase Dashboard → Project Settings → API → Project URL | Yes |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | Supabase Dashboard → Project Settings → API → anon / publishable key | Yes |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Server secret** | Supabase Dashboard → Project Settings → API → service_role / secret key (used only server-side for account deletion and future token-based sync) | Yes (for delete account) |
+| `ENCRYPTION_KEY` | **Server secret** | Generate locally: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` | Yes (for saving user API keys) |
+| `NEXT_PUBLIC_APP_URL` | Public | `http://localhost:3000` locally, or your Render URL in production | Recommended (for Google OAuth redirect) |
 
-No Gemini, Groq, GitHub, or Gmail keys are needed yet (those start in Stages 4 and 6).
+Never prefix `SUPABASE_SERVICE_ROLE_KEY` or `ENCRYPTION_KEY` with `NEXT_PUBLIC_`.
+Never add your own Gemini, Groq, or GitHub keys to the server environment —
+every user (including you) adds their own keys on the Settings page.
 
-## One-time Supabase setup (do this in your browser)
-1. Go to [supabase.com](https://supabase.com), create a free account and a new project (choose a region close to you).
-2. Copy the **Project URL** and **anon (publishable) key** into `.env.local`.
-3. **Disable public sign-up:**
-   - Open **Authentication → Sign In / Providers** (or **Authentication → Settings** depending on dashboard layout).
-   - Turn **OFF** "Allow new users to sign up".
-   - Save changes.
-4. **Create your single account:**
-   - Open **Authentication → Users → Add user → Create new user**.
-   - Enter your email and a strong password, check **Auto Confirm User**, and click **Create user**.
-5. **Create the alerts table:**
-   - Open **SQL Editor → New query**.
-   - Copy everything from `supabase/migrations/0001_stage1_alerts.sql`, paste it, and click **Run**.
-   - You should see `Success. No rows returned`.
+## Database migrations for Stage 1
+All tables belong to a user (`user_id references auth.users(id) on delete cascade`)
+and enforce Row Level Security (RLS) so no user can touch another user's rows:
 
-## Render deployment setup (when you are ready to deploy)
-1. Push your code to a private or public GitHub repository (`.env.local` and `output.md` are ignored by `.gitignore`).
-2. Go to [render.com](https://render.com) and create a new **Web Service** from that GitHub repo (or use **New → Blueprint** to read `render.yaml`).
-3. Confirm settings:
-   - Runtime: Node
-   - Plan: Free
-   - Build Command: `npm ci && npm run build`
-   - Start Command: `npm run start`
-   - Health Check Path: `/api/health`
-4. Add environment variables in Render:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `NEXT_PUBLIC_APP_URL` (set to your `https://<your-app>.onrender.com` URL)
-5. Deploy and open the Render URL. Note: on the free plan, Render sleeps after inactivity and may take ~30–60 seconds to wake up on the first visit.
-6. In Supabase → **Authentication → URL Configuration**, add your Render URL to **Site URL** and **Redirect URLs**.
+- `supabase/migrations/0001_stage1_alerts.sql` — `public.app_alerts` (already exists; RLS enabled per user)
+- `supabase/migrations/0002_stage1_multiuser_settings.sql` *(planned)*:
+  - `public.user_api_keys` — stores encrypted `gemini`, `groq`, and `github` keys per user (`ciphertext`, `iv`, `auth_tag`, `key_version`, `last4`), with RLS scoped to `auth.uid() = user_id`
+  - `public.user_sync_tokens` — stores SHA-256 `token_hash`, `last4`, `created_at`, `last_used_at`, `revoked_at` per user (never stores the raw token), with RLS scoped to `auth.uid() = user_id`
+  - `public.user_settings` — stores per-user preferences (`weather_location_label`, `weather_latitude`, `weather_longitude`, `updated_at`), with RLS scoped to `auth.uid() = user_id`
+
+## One-time Supabase & Google OAuth setup
+Full step-by-step instructions (including how to fork and host your own copy)
+live in [README.md](../README.md). Summary:
+1. Enable **Allow new users to sign up** in Supabase Authentication.
+2. Enable **Google** provider in Supabase Authentication using a Google Cloud
+   OAuth client that requests only basic profile and email (`openid`, `email`,
+   `profile`).
+3. Add `/auth/callback` to Supabase → Authentication → URL Configuration →
+   Redirect URLs (both `http://localhost:3000/auth/callback` and your Render URL).
+4. Run all SQL files in `supabase/migrations/` in order in the Supabase SQL Editor.
 
 ## Optional: How to test the Alerts UI
-In Supabase **SQL Editor**, you can insert a sample alert (replace `YOUR_USER_ID` with your user's UUID from Authentication → Users):
+In Supabase **SQL Editor**, insert a sample alert for your own user ID
+(from Authentication → Users):
 ```sql
 insert into public.app_alerts (user_id, kind, severity, title, message)
 values (
@@ -96,10 +84,13 @@ values (
   'Checking that alerts appear on the home page and can be marked resolved.'
 );
 ```
-Refresh the home page, verify it shows up, then click **Mark resolved**.
+Refresh `/`, confirm the alert appears **only** for your account, then click
+**Mark resolved**.
 
 ## Status
-- [x] Stage 1 code written and automated checks pass
-- [ ] Tested locally by user
+- [x] Docs updated for multi-user open-source rules
+- [ ] User approves code plan (`verified`)
+- [ ] Multi-user Stage 1 code, migration, `LICENSE`, and `.env.example` implemented
+- [ ] Tested locally by user (Google login, Settings key encryption, sync token, Privacy page, delete account)
 - [ ] Verified (`verified`) and committed to Git
-- [ ] Deployed to Render (optional during local check, completed before or after commit)
+- [ ] Deployed to Render
