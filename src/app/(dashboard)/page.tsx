@@ -1,83 +1,141 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { CloudRain, CloudSun } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { AlertsPanel } from "@/features/alerts/components/alerts-panel";
 import { LiveClock } from "@/features/home/components/live-clock";
 import { DASHBOARD_SECTIONS } from "@/features/home/sections";
+import { formatMailDate, getDateStringInTimezone } from "@/features/mails/logic";
 import { formatTimeRange } from "@/features/timetable/logic";
 import { loadHomeOverviewData } from "@/features/timetable/queries";
+import { buildUpcomingDeadlines } from "@/features/todo/logic";
 import { loadWeatherForLocation } from "@/features/weather/queries";
+import { WeatherCardClient } from "@/features/weather/components/weather-card-client";
 import type { WeatherLocationInput } from "@/features/weather/types";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 async function WeatherCard({ location }: { location: WeatherLocationInput }) {
   const weatherResult = await loadWeatherForLocation(location);
 
-  return (
-    <Card className="bg-surface">
-      <CardHeader className="space-y-1.5 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-medium text-ink-muted">
-            Weather &amp; rain warning
-          </p>
-          {weatherResult.status === "ok" && weatherResult.weather.rainWarning ? (
-            <CloudRain className="h-4 w-4 text-warning" aria-hidden="true" />
-          ) : (
-            <CloudSun className="h-4 w-4 text-accent" aria-hidden="true" />
-          )}
-        </div>
+  return <WeatherCardClient location={location} initialResult={weatherResult} />;
+}
 
-        {weatherResult.status === "ok" ? (
-          <>
-            <p className="text-base font-semibold text-ink tabular-nums">
-              {weatherResult.weather.temperatureC}°C,{" "}
-              {weatherResult.weather.conditionLabel}
+async function UpcomingDeadlinesCard({
+  timezone,
+}: {
+  timezone: string | null;
+}) {
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) {
+    return (
+      <Card className="bg-surface">
+        <CardHeader className="space-y-1.5 p-4">
+          <p className="text-xs font-medium text-ink-muted">
+            Upcoming deadlines
+          </p>
+          <p className="text-base font-semibold text-ink">Unavailable</p>
+        </CardHeader>
+      </Card>
+    );
+  }
+
+  const todayStr = getDateStringInTimezone(new Date(), timezone);
+  const [todosRes, mailRes, examsRes] = await Promise.all([
+    supabase
+      .from("todos")
+      .select("id, title, due_date, is_completed")
+      .eq("is_completed", false)
+      .not("due_date", "is", null)
+      .order("due_date", { ascending: true })
+      .limit(10),
+    supabase
+      .from("emails")
+      .select("id, subject, deadline_date")
+      .eq("is_hidden", false)
+      .not("deadline_date", "is", null)
+      .gte("deadline_date", todayStr)
+      .order("deadline_date", { ascending: true })
+      .limit(10),
+    supabase
+      .from("exams")
+      .select("id, title, exam_date")
+      .gte("exam_date", todayStr)
+      .order("exam_date", { ascending: true })
+      .limit(10),
+  ]);
+
+  const items = buildUpcomingDeadlines({
+    todayStr,
+    todos: (todosRes.error ? [] : todosRes.data ?? []) as Array<{
+      id: string;
+      title: string;
+      due_date: string | null;
+      is_completed: boolean;
+    }>,
+    mailDeadlines: (mailRes.error ? [] : mailRes.data ?? []) as Array<{
+      id: string;
+      subject: string;
+      deadline_date: string;
+    }>,
+    exams: (examsRes.error ? [] : examsRes.data ?? []) as Array<{
+      id: string;
+      title: string;
+      exam_date: string;
+    }>,
+    limit: 3,
+  });
+
+  return (
+    <Link
+      href="/deadlines"
+      className="block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    >
+      <Card className="h-full bg-surface transition-colors hover:border-accent/40">
+        <CardHeader className="space-y-2 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-xs font-medium text-ink-muted">
+              Upcoming deadlines
             </p>
-            <p className="text-xs leading-relaxed text-ink-muted">
-              {weatherResult.weather.locationLabel}
-            </p>
-            {weatherResult.weather.rainWarning ? (
-              <Badge variant="warning" className="mt-1 w-fit">
-                {weatherResult.weather.rainWarning}
-              </Badge>
-            ) : (
-              <p className="text-xs text-ok">No rain warning right now.</p>
-            )}
-          </>
-        ) : weatherResult.status === "error" ? (
-          <>
-            <p className="text-base font-semibold text-ink">
-              Weather unavailable
-            </p>
-            <p className="text-xs leading-relaxed text-ink-muted">
-              {weatherResult.message}
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="text-base font-semibold text-ink">
-              No location saved
-            </p>
-            <p className="text-xs leading-relaxed text-ink-muted">
-              <Link
-                href="/settings"
-                className="font-medium text-accent underline-offset-2 hover:underline"
-              >
-                Search your city in Settings
-              </Link>{" "}
-              to enable live weather.
-            </p>
-          </>
-        )}
-      </CardHeader>
-    </Card>
+            <span className="text-xs font-medium text-accent">View all</span>
+          </div>
+
+          {items.length === 0 ? (
+            <>
+              <p className="text-base font-semibold text-ink">All caught up</p>
+              <p className="text-xs leading-relaxed text-ink-muted">
+                Open Deadlines to see To-do, Exams, and Mail due dates by tab.
+              </p>
+            </>
+          ) : (
+            <ul className="space-y-1.5">
+              {items.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex items-center justify-between gap-2 text-xs"
+                >
+                  <span className="truncate font-medium text-ink">
+                    {item.title}
+                  </span>
+                  <span className="shrink-0 text-ink-muted tabular-nums">
+                    {item.daysLeft === 0
+                      ? "Today"
+                      : item.daysLeft < 0
+                        ? "Overdue"
+                        : formatMailDate(item.date)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardHeader>
+      </Card>
+    </Link>
   );
 }
 
-function WeatherCardSkeleton() {
+function CardSkeleton() {
   return (
     <Card className="bg-surface">
       <CardHeader className="animate-pulse space-y-2 p-4">
@@ -144,7 +202,7 @@ export default async function HomePage() {
           Today at a glance
         </h2>
         <div className="grid gap-3 sm:grid-cols-3">
-          <Suspense fallback={<WeatherCardSkeleton />}>
+          <Suspense fallback={<CardSkeleton />}>
             <WeatherCard location={overview.weatherLocation} />
           </Suspense>
 
@@ -242,19 +300,9 @@ export default async function HomePage() {
             </Card>
           </Link>
 
-          <Card className="bg-surface">
-            <CardHeader className="space-y-1.5 p-4">
-              <p className="text-xs font-medium text-ink-muted">
-                Upcoming deadlines
-              </p>
-              <p className="text-base font-semibold text-ink">
-                No deadlines yet
-              </p>
-              <p className="text-xs leading-relaxed text-ink-muted">
-                Tasks and mail deadlines arrive in Stage 5.
-              </p>
-            </CardHeader>
-          </Card>
+          <Suspense fallback={<CardSkeleton />}>
+            <UpcomingDeadlinesCard timezone={overview.timezone} />
+          </Suspense>
         </div>
       </section>
 
@@ -269,10 +317,6 @@ export default async function HomePage() {
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {DASHBOARD_SECTIONS.map((section) => {
               const Icon = section.icon;
-              const isLive =
-                section.id === "timetable" ||
-                section.id === "syllabus" ||
-                section.id === "mails";
               return (
                 <li key={section.id}>
                   <Link
@@ -285,9 +329,7 @@ export default async function HomePage() {
                           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-soft text-accent">
                             <Icon className="h-4 w-4" aria-hidden="true" />
                           </span>
-                          <Badge variant={isLive ? "ok" : "neutral"}>
-                            {isLive ? "Live" : section.stageLabel}
-                          </Badge>
+                          <Badge variant="ok">Live</Badge>
                         </div>
                         <CardTitle className="text-base group-hover:text-accent">
                           {section.title}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  AlarmClock,
   BookOpenCheck,
   CalendarClock,
   CalendarDays,
@@ -17,6 +18,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +32,7 @@ const NAV_ITEMS = [
   { href: "/timetable", label: "Timetable", icon: CalendarDays },
   { href: "/syllabus", label: "Syllabus", icon: BookOpenCheck },
   { href: "/mails", label: "Mails", icon: Mail },
+  { href: "/deadlines", label: "Deadlines", icon: AlarmClock },
   { href: "/todo", label: "To-do", icon: CheckSquare },
   { href: "/exams", label: "Exams", icon: CalendarClock },
   { href: "/github", label: "GitHub", icon: GitBranch },
@@ -79,6 +82,7 @@ function SidebarNav({
       </nav>
 
       <div className="space-y-1 border-t border-line pt-3">
+        <ThemeToggle variant="sidebar" />
         {SECONDARY_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = isRouteActive(pathname, item.href);
@@ -127,7 +131,7 @@ export function DashboardShell({ userEmail, children }: DashboardShellProps) {
     <div className="flex min-h-screen flex-col bg-canvas">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-accent"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-accent-solid focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-accent"
       >
         Skip to main content
       </a>
@@ -149,20 +153,21 @@ export function DashboardShell({ userEmail, children }: DashboardShellProps) {
               href="/"
               className="inline-flex items-center gap-2.5 rounded-md font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-solid text-white">
                 <LayoutGrid className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="text-sm sm:text-base">College Dashboard</span>
             </Link>
           </div>
 
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <span
               translate="no"
               className="hidden max-w-[220px] truncate text-xs text-ink-muted sm:inline"
             >
               {userEmail}
             </span>
+            <ThemeToggle variant="icon" />
             <SignOutButton />
           </div>
         </div>

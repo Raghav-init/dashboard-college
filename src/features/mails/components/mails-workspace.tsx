@@ -697,7 +697,7 @@ export function MailsWorkspace({
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                     active
-                      ? "border-accent bg-accent text-white"
+                      ? "border-accent-solid bg-accent-solid text-white"
                       : "border-line bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink",
                   )}
                 >

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, LayoutGrid } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Card,
   CardContent,
@@ -22,19 +23,22 @@ export default function PrivacyPage() {
             href="/"
             className="inline-flex items-center gap-2.5 rounded-md font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-solid text-white">
               <LayoutGrid className="h-4 w-4" aria-hidden="true" />
             </span>
             <span className="text-sm sm:text-base">College Dashboard</span>
           </Link>
 
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back</span>
-          </Link>
+          <div className="flex items-center gap-3">
+            <ThemeToggle variant="icon" />
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Back</span>
+            </Link>
+          </div>
         </div>
       </header>
 

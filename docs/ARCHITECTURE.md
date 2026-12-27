@@ -365,3 +365,5 @@ Run these in `supabase/migrations/` in numeric order:
 7. `0007_stage4_mails.sql` — `emails`, `mail_sync_status`
 8. `0008_mail_rules_and_tabs.sql` — *(superseded by 0009; optional)*
 9. `0009_mail_tabs_v2.sql` — multi-tab `categories[]`, `hackathon_track`, `is_read`, `is_hidden`, `prevent_auto_hide`, `tabs_manually_set`, `mail_filter_prompt`, and Supabase Realtime on `public.emails` *(safe even if 0008 was not run)*
+10. `0010_stage5_todo_exams.sql` — `todos` and `exams` tables (linked to `syllabus_courses`)
+11. `0011_stage6_api_keys.sql` — `user_project_api_keys` (hashed `cdk_...` keys for `/api/v1`)

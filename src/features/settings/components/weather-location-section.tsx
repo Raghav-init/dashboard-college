@@ -66,18 +66,65 @@ export function WeatherLocationSection({
     setSearchResults([]);
 
     try {
-      const response = await fetch(
-        `/api/weather/search?q=${encodeURIComponent(query)}`,
-      );
-      const data = (await response.json()) as {
-        results?: CitySearchResult[];
-        error?: string;
-      };
-      if (!response.ok) {
-        setSearchError(data.error ?? "City search failed.");
-        return;
+      let items: CitySearchResult[] | null = null;
+
+      try {
+        const response = await fetch(
+          `/api/weather/search?q=${encodeURIComponent(query)}`,
+        );
+        if (response.ok) {
+          const data = (await response.json()) as {
+            results?: CitySearchResult[];
+          };
+          items = data.results ?? [];
+        }
+      } catch {
+        // Fall through to direct browser lookup below
       }
-      const items = data.results ?? [];
+
+      // Fallback directly to Open-Meteo from the browser if the server IP is rate-limited
+      if (items === null) {
+        const params = new URLSearchParams({
+          name: query,
+          count: "6",
+          language: "en",
+          format: "json",
+        });
+        const directRes = await fetch(
+          `https://geocoding-api.open-meteo.com/v1/search?${params.toString()}`,
+          { signal: AbortSignal.timeout(8000) },
+        );
+        if (!directRes.ok) {
+          setSearchError(
+            "City search failed. Try entering coordinates manually.",
+          );
+          return;
+        }
+        const directData = (await directRes.json()) as {
+          results?: Array<{
+            id: number;
+            name: string;
+            admin1?: string;
+            country?: string;
+            latitude: number;
+            longitude: number;
+            timezone?: string;
+          }>;
+        };
+        items = (directData.results ?? []).map((item) => ({
+          id: item.id,
+          name: item.name,
+          admin1: item.admin1 ?? null,
+          country: item.country ?? null,
+          label: [item.name, item.admin1, item.country]
+            .filter(Boolean)
+            .join(", "),
+          latitude: item.latitude,
+          longitude: item.longitude,
+          timezone: item.timezone ?? null,
+        }));
+      }
+
       setSearchResults(items);
       if (items.length === 0) {
         setSearchError("No matching cities found. Try another spelling.");

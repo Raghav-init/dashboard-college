@@ -25,6 +25,7 @@ export async function proxy(request: NextRequest) {
     pathname === "/api/health" ||
     pathname === "/api/weather/search" ||
     pathname === "/api/mails/sync" ||
+    pathname.startsWith("/api/v1/") ||
     pathname === "/auth/callback"
   ) {
     return NextResponse.next();

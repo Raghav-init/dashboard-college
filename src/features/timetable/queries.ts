@@ -7,6 +7,7 @@ import type {
   TimetableOverride,
   TimetablePageData,
 } from "@/features/timetable/types";
+import { parseCoordinateValue } from "@/features/weather/logic";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export const loadTimetableData = cache(async (): Promise<TimetablePageData> => {
@@ -157,7 +158,23 @@ export const loadHomeOverviewData = cache(
         ),
     ]);
 
-    const settingsRow = settingsResult.error ? null : settingsResult.data;
+    let settingsRow: Record<string, unknown> | null = settingsResult.error
+      ? null
+      : (settingsResult.data as Record<string, unknown> | null);
+
+    // If an older DB is missing saturday_follow_day, still load weather & timezone.
+    if (settingsResult.error) {
+      const fallbackSettings = await supabase
+        .from("user_settings")
+        .select(
+          "weather_location_label, weather_latitude, weather_longitude, timezone",
+        )
+        .maybeSingle();
+      if (!fallbackSettings.error) {
+        settingsRow = fallbackSettings.data as Record<string, unknown> | null;
+      }
+    }
+
     const timezone =
       (settingsRow?.timezone as string | null | undefined) ?? null;
     const rawSat = settingsRow?.saturday_follow_day as number | null | undefined;
@@ -182,10 +199,8 @@ export const loadHomeOverviewData = cache(
         label:
           (settingsRow?.weather_location_label as string | null | undefined) ??
           null,
-        latitude:
-          (settingsRow?.weather_latitude as number | null | undefined) ?? null,
-        longitude:
-          (settingsRow?.weather_longitude as number | null | undefined) ?? null,
+        latitude: parseCoordinateValue(settingsRow?.weather_latitude),
+        longitude: parseCoordinateValue(settingsRow?.weather_longitude),
         timezone,
       },
       classSummary: timetableMissingMigration

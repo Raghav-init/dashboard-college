@@ -1,6 +1,7 @@
 import { cache } from "react";
 import {
   analyzeOpenMeteoWeather,
+  buildOpenMeteoForecastUrl,
   type OpenMeteoResponse,
 } from "@/features/weather/logic";
 import type {
@@ -10,37 +11,24 @@ import type {
 
 export const loadWeatherForLocation = cache(
   async (location: WeatherLocationInput): Promise<WeatherLoadResult> => {
-    if (
-      location.latitude === null ||
-      location.longitude === null ||
-      !Number.isFinite(location.latitude) ||
-      !Number.isFinite(location.longitude)
-    ) {
+    const url = buildOpenMeteoForecastUrl(location);
+    if (!url) {
       return { status: "unconfigured" };
     }
 
-    const params = new URLSearchParams({
-      latitude: String(location.latitude),
-      longitude: String(location.longitude),
-      current: "temperature_2m,precipitation,rain,weather_code",
-      hourly: "precipitation_probability,precipitation",
-      forecast_days: "1",
-      timezone: location.timezone?.trim() || "auto",
-    });
-
     try {
-      const response = await fetch(
-        `https://api.open-meteo.com/v1/forecast?${params.toString()}`,
-        {
-          next: { revalidate: 900 },
-          signal: AbortSignal.timeout(4000),
-        },
-      );
+      const response = await fetch(url, {
+        next: { revalidate: 900 },
+        signal: AbortSignal.timeout(8000),
+      });
 
       if (!response.ok) {
         return {
           status: "error",
-          message: "Weather service is temporarily unavailable.",
+          message:
+            response.status === 429
+              ? "Weather service rate-limited the server. Retrying from your browser."
+              : "Weather service is temporarily unavailable.",
         };
       }
 
@@ -61,7 +49,7 @@ export const loadWeatherForLocation = cache(
     } catch {
       return {
         status: "error",
-        message: "Could not reach Open-Meteo right now.",
+        message: "Could not reach Open-Meteo from the server right now.",
       };
     }
   },

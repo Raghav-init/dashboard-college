@@ -1,4 +1,4 @@
-import type { WeatherSummary } from "./types.ts";
+import type { WeatherLocationInput, WeatherSummary } from "./types.ts";
 
 export interface OpenMeteoResponse {
   current?: {
@@ -12,6 +12,41 @@ export interface OpenMeteoResponse {
     precipitation_probability?: Array<number | null>;
     precipitation?: Array<number | null>;
   };
+}
+
+export function parseCoordinateValue(value: unknown): number | null {
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    const parsed = Number(trimmed);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+export function buildOpenMeteoForecastUrl(
+  location: WeatherLocationInput,
+): string | null {
+  const latitude = parseCoordinateValue(location.latitude);
+  const longitude = parseCoordinateValue(location.longitude);
+
+  if (latitude === null || longitude === null) {
+    return null;
+  }
+
+  const params = new URLSearchParams({
+    latitude: String(latitude),
+    longitude: String(longitude),
+    current: "temperature_2m,precipitation,rain,weather_code",
+    hourly: "precipitation_probability,precipitation",
+    forecast_days: "1",
+    timezone: location.timezone?.trim() || "auto",
+  });
+
+  return `https://api.open-meteo.com/v1/forecast?${params.toString()}`;
 }
 
 export function getWeatherConditionLabel(code: number): string {

@@ -12,7 +12,8 @@ import { encryptSecret } from "@/lib/crypto";
 import { getEncryptionKeyBuffer } from "@/lib/env";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { generateSyncToken } from "@/lib/tokens";
+import { generateProjectApiKey, generateSyncToken } from "@/lib/tokens";
+import { z } from "zod";
 
 export interface ActionResult {
   ok: boolean;
@@ -221,6 +222,96 @@ export async function revokeSyncTokenAction(): Promise<ActionResult> {
 
   revalidatePath("/settings");
   return { ok: true, message: "Sync token revoked." };
+}
+
+export async function generateProjectApiKeyAction(
+  labelInput: string,
+): Promise<SyncTokenActionResult> {
+  const labelCheck = z
+    .string()
+    .trim()
+    .min(1, "Enter a short label (for example, Portfolio).")
+    .max(80, "Label must be 80 characters or fewer.")
+    .safeParse(labelInput);
+
+  if (!labelCheck.success) {
+    return {
+      ok: false,
+      error: labelCheck.error.issues[0]?.message ?? "Enter a key label.",
+    };
+  }
+
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) {
+    return { ok: false, error: "Supabase is not configured." };
+  }
+
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+  if (userError || !user) {
+    return { ok: false, error: "Sign in again to create an API key." };
+  }
+
+  const generated = generateProjectApiKey();
+  const { error } = await supabase.from("user_project_api_keys").insert({
+    user_id: user.id,
+    label: labelCheck.data,
+    token_hash: generated.tokenHash,
+    last4: generated.last4,
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      error:
+        "Could not create API key. Confirm migration 0011_stage6_api_keys.sql has been run.",
+    };
+  }
+
+  revalidatePath("/settings");
+  return {
+    ok: true,
+    rawToken: generated.rawToken,
+    last4: generated.last4,
+    message: "Project API key created. Copy it now—it will not be shown again.",
+  };
+}
+
+export async function revokeProjectApiKeyAction(
+  keyId: string,
+): Promise<ActionResult> {
+  const parsed = z.string().uuid("Invalid key ID.").safeParse(keyId);
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid key ID." };
+  }
+
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) {
+    return { ok: false, error: "Supabase is not configured." };
+  }
+
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+  if (userError || !user) {
+    return { ok: false, error: "Sign in again to revoke an API key." };
+  }
+
+  const { error } = await supabase
+    .from("user_project_api_keys")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("id", parsed.data)
+    .eq("user_id", user.id);
+
+  if (error) {
+    return { ok: false, error: "Could not revoke API key." };
+  }
+
+  revalidatePath("/settings");
+  return { ok: true, message: "Project API key revoked." };
 }
 
 export async function saveWeatherSettingsAction(

@@ -1,5 +1,6 @@
 import { cache } from "react";
 import type {
+  ProjectApiKeyMeta,
   SavedApiKeyMeta,
   SettingsPageLoadResult,
   SyncTokenMeta,
@@ -30,6 +31,8 @@ export const loadSettingsData = cache(
           "Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to your environment variables.",
         apiKeys: [],
         activeSyncToken: null,
+        projectApiKeys: [],
+        projectApiKeysMissingMigration: false,
         settings: EMPTY_SETTINGS,
         encryptionConfigured,
         accountDeleteConfigured,
@@ -37,25 +40,31 @@ export const loadSettingsData = cache(
     }
 
     // Explicitly select metadata columns only — never read ciphertext, iv, auth_tag, or token_hash.
-    const [keysResult, tokenResult, settingsResult] = await Promise.all([
-      supabase
-        .from("user_api_keys")
-        .select("provider, last4, updated_at")
-        .order("provider", { ascending: true }),
-      supabase
-        .from("user_sync_tokens")
-        .select("id, last4, created_at, last_used_at")
-        .is("revoked_at", null)
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
-      supabase
-        .from("user_settings")
-        .select(
-          "weather_location_label, weather_latitude, weather_longitude, timezone, updated_at",
-        )
-        .maybeSingle(),
-    ]);
+    const [keysResult, tokenResult, settingsResult, projectKeysResult] =
+      await Promise.all([
+        supabase
+          .from("user_api_keys")
+          .select("provider, last4, updated_at")
+          .order("provider", { ascending: true }),
+        supabase
+          .from("user_sync_tokens")
+          .select("id, last4, created_at, last_used_at")
+          .is("revoked_at", null)
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+        supabase
+          .from("user_settings")
+          .select(
+            "weather_location_label, weather_latitude, weather_longitude, timezone, updated_at",
+          )
+          .maybeSingle(),
+        supabase
+          .from("user_project_api_keys")
+          .select("id, label, last4, created_at, last_used_at")
+          .is("revoked_at", null)
+          .order("created_at", { ascending: false }),
+      ]);
 
     const firstError =
       keysResult.error ?? tokenResult.error ?? settingsResult.error;
@@ -79,16 +88,29 @@ export const loadSettingsData = cache(
             : "The database query for your settings failed. Check your Supabase connection and try again.",
         apiKeys: [],
         activeSyncToken: null,
+        projectApiKeys: [],
+        projectApiKeysMissingMigration: false,
         settings: EMPTY_SETTINGS,
         encryptionConfigured,
         accountDeleteConfigured,
       };
     }
 
+    const projectApiKeysMissingMigration = Boolean(
+      projectKeysResult.error &&
+        (projectKeysResult.error.code === "42P01" ||
+          projectKeysResult.error.code === "PGRST205" ||
+          projectKeysResult.error.code === "42501"),
+    );
+
     return {
       status: "ok",
       apiKeys: (keysResult.data ?? []) as SavedApiKeyMeta[],
       activeSyncToken: (tokenResult.data as SyncTokenMeta | null) ?? null,
+      projectApiKeys: (projectKeysResult.error
+        ? []
+        : projectKeysResult.data ?? []) as ProjectApiKeyMeta[],
+      projectApiKeysMissingMigration,
       settings: (settingsResult.data as UserSettingsData | null) ?? EMPTY_SETTINGS,
       encryptionConfigured,
       accountDeleteConfigured,

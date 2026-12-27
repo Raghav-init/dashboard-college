@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertTriangle, LayoutGrid } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Alert } from "@/components/ui/alert";
 import {
   Card,
@@ -50,10 +51,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         : null;
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
+    <main className="relative flex min-h-screen flex-col items-center justify-center px-4 py-10">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle variant="icon" />
+      </div>
       <div className="w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent text-white">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-solid text-white">
             <LayoutGrid className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="space-y-1">

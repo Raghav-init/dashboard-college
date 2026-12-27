@@ -46,7 +46,10 @@ export async function GET(request: NextRequest) {
   try {
     const response = await fetch(
       `https://geocoding-api.open-meteo.com/v1/search?${params.toString()}`,
-      { next: { revalidate: 3600 } },
+      {
+        next: { revalidate: 3600 },
+        signal: AbortSignal.timeout(8000),
+      },
     );
 
     if (!response.ok) {

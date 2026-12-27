@@ -1,6 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
 const TOKEN_PREFIX = "cd_";
+const PROJECT_API_KEY_PREFIX = "cdk_";
 const TOKEN_BYTES = 32;
 
 export interface GeneratedSyncToken {
@@ -15,6 +16,15 @@ export function hashSyncToken(rawToken: string): string {
 
 export function generateSyncToken(): GeneratedSyncToken {
   const rawToken = `${TOKEN_PREFIX}${randomBytes(TOKEN_BYTES).toString("base64url")}`;
+  return {
+    rawToken,
+    tokenHash: hashSyncToken(rawToken),
+    last4: rawToken.slice(-4),
+  };
+}
+
+export function generateProjectApiKey(): GeneratedSyncToken {
+  const rawToken = `${PROJECT_API_KEY_PREFIX}${randomBytes(TOKEN_BYTES).toString("base64url")}`;
   return {
     rawToken,
     tokenHash: hashSyncToken(rawToken),

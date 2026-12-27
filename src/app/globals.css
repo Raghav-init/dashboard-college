@@ -1,24 +1,72 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
-  --color-canvas: #f7f8fa;
-  --color-surface: #ffffff;
-  --color-surface-muted: #eef1f5;
-  --color-ink: #17202a;
-  --color-ink-muted: #5a6675;
-  --color-line: #d9dfe7;
-  --color-line-strong: #c2cbd6;
-  --color-accent: #25548f;
-  --color-accent-hover: #1d4373;
-  --color-accent-soft: #ebf1f8;
-  --color-ok: #15803d;
-  --color-ok-soft: #ecfdf3;
-  --color-warning: #b45309;
-  --color-warning-soft: #fff7e6;
-  --color-danger: #b91c1c;
-  --color-danger-soft: #fef2f2;
+  --color-canvas: var(--theme-canvas);
+  --color-surface: var(--theme-surface);
+  --color-surface-muted: var(--theme-surface-muted);
+  --color-ink: var(--theme-ink);
+  --color-ink-muted: var(--theme-ink-muted);
+  --color-line: var(--theme-line);
+  --color-line-strong: var(--theme-line-strong);
+  --color-accent: var(--theme-accent);
+  --color-accent-hover: var(--theme-accent-hover);
+  --color-accent-solid: var(--theme-accent-solid);
+  --color-accent-solid-hover: var(--theme-accent-solid-hover);
+  --color-accent-soft: var(--theme-accent-soft);
+  --color-ok: var(--theme-ok);
+  --color-ok-soft: var(--theme-ok-soft);
+  --color-warning: var(--theme-warning);
+  --color-warning-soft: var(--theme-warning-soft);
+  --color-danger: var(--theme-danger);
+  --color-danger-soft: var(--theme-danger-soft);
 
   --font-sans: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --theme-canvas: #f7f8fa;
+  --theme-surface: #ffffff;
+  --theme-surface-muted: #eef1f5;
+  --theme-ink: #17202a;
+  --theme-ink-muted: #5a6675;
+  --theme-line: #d9dfe7;
+  --theme-line-strong: #c2cbd6;
+  --theme-accent: #25548f;
+  --theme-accent-hover: #1d4373;
+  --theme-accent-solid: #25548f;
+  --theme-accent-solid-hover: #1d4373;
+  --theme-accent-soft: #ebf1f8;
+  --theme-ok: #15803d;
+  --theme-ok-soft: #ecfdf3;
+  --theme-warning: #b45309;
+  --theme-warning-soft: #fff7e6;
+  --theme-danger: #b91c1c;
+  --theme-danger-soft: #fef2f2;
+}
+
+.dark {
+  color-scheme: dark;
+  --theme-canvas: #0d131c;
+  --theme-surface: #131b26;
+  --theme-surface-muted: #1c2736;
+  --theme-ink: #e8eef6;
+  --theme-ink-muted: #9aa7b8;
+  --theme-line: #273446;
+  --theme-line-strong: #3a4a61;
+  --theme-accent: #73aaf7;
+  --theme-accent-hover: #96c0fa;
+  --theme-accent-solid: #255db0;
+  --theme-accent-solid-hover: #1f4f96;
+  --theme-accent-soft: #1a2d47;
+  --theme-ok: #4ade80;
+  --theme-ok-soft: #12291c;
+  --theme-warning: #fbbf24;
+  --theme-warning-soft: #2e2410;
+  --theme-danger: #f87171;
+  --theme-danger-soft: #311719;
 }
 
 @layer base {

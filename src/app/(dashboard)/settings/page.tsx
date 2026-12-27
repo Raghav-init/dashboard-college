@@ -4,6 +4,7 @@ import { ArrowLeft, XCircle } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { ApiKeysSection } from "@/features/settings/components/api-keys-section";
 import { DeleteAccountSection } from "@/features/settings/components/delete-account-section";
+import { ProjectApiKeysSection } from "@/features/settings/components/project-api-keys-section";
 import { SyncTokenSection } from "@/features/settings/components/sync-token-section";
 import { WeatherLocationSection } from "@/features/settings/components/weather-location-section";
 import { loadSettingsData } from "@/features/settings/queries";
@@ -57,6 +58,10 @@ export default async function SettingsPage() {
             encryptionConfigured={data.encryptionConfigured}
           />
           <SyncTokenSection activeToken={data.activeSyncToken} />
+          <ProjectApiKeysSection
+            keys={data.projectApiKeys}
+            missingMigration={data.projectApiKeysMissingMigration}
+          />
           <WeatherLocationSection settings={data.settings} />
         </div>
       )}
