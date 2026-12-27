@@ -87,16 +87,30 @@ function syncNewEmails() {
       Authorization: "Bearer " + syncToken,
     },
     payload: JSON.stringify({ emails: payloadEmails }),
+    followRedirects: false,
     muteHttpExceptions: true,
   });
 
   const code = response.getResponseCode();
+  const bodyText = response.getContentText() || "";
   if (code < 200 || code >= 300) {
-    console.error("Sync failed with HTTP " + code);
+    console.error(
+      "Sync failed with HTTP " +
+        code +
+        ". If this is 307/404, confirm the latest deploy with Stage 4 is Live on Render."
+    );
     return;
   }
 
-  const result = JSON.parse(response.getContentText() || "{}");
+  let result;
+  try {
+    result = JSON.parse(bodyText || "{}");
+  } catch (err) {
+    console.error(
+      "Expected JSON from /api/mails/sync but received HTML/text. Confirm DASHBOARD_URL and that Stage 4 is Live on Render."
+    );
+    return;
+  }
   const acknowledged = result.acknowledged_ids || [];
 
   for (let j = 0; j < acknowledged.length; j++) {
