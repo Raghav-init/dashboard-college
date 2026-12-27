@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 
 interface DashboardShellProps {
   userEmail: string;
+  alertsSlot?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -112,7 +113,11 @@ function SidebarNav({
   );
 }
 
-export function DashboardShell({ userEmail, children }: DashboardShellProps) {
+export function DashboardShell({
+  userEmail,
+  alertsSlot,
+  children,
+}: DashboardShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -167,6 +172,7 @@ export function DashboardShell({ userEmail, children }: DashboardShellProps) {
             >
               {userEmail}
             </span>
+            {alertsSlot}
             <ThemeToggle variant="icon" />
             <SignOutButton />
           </div>

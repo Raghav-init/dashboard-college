@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertsPanel } from "@/features/alerts/components/alerts-panel";
 import { LiveClock } from "@/features/home/components/live-clock";
 import { DASHBOARD_SECTIONS } from "@/features/home/sections";
 import { formatMailDate, getDateStringInTimezone } from "@/features/mails/logic";
@@ -147,20 +146,6 @@ function CardSkeleton() {
   );
 }
 
-function AlertsSkeleton() {
-  return (
-    <section aria-labelledby="alerts-heading" className="space-y-2.5">
-      <h2
-        id="alerts-heading"
-        className="scroll-mt-20 text-sm font-semibold text-ink"
-      >
-        Alerts
-      </h2>
-      <div className="h-11 w-full animate-pulse rounded-xl border border-line bg-surface" />
-    </section>
-  );
-}
-
 export default async function HomePage() {
   const overview = await loadHomeOverviewData();
   const classSummary = overview.classSummary;
@@ -189,10 +174,6 @@ export default async function HomePage() {
           locationLabel={overview.weatherLocation.label}
         />
       </section>
-
-      <Suspense fallback={<AlertsSkeleton />}>
-        <AlertsPanel />
-      </Suspense>
 
       <section aria-labelledby="today-heading" className="space-y-3">
         <h2

@@ -52,6 +52,6 @@ export async function resolveAlertAction(
     };
   }
 
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   return { ok: true };
 }
