@@ -31,8 +31,8 @@ export default async function MailsPage() {
           Mails
         </h1>
         <p className="text-sm text-ink-muted">
-          College emails synced via your own Apps Script and sorted using your
-          personal Gemini key (with Groq backup).
+          Sorted by content with multi-tab support, Read ticks, personal AI
+          rules, Hidden restore view, and live cross-device sync.
         </p>
       </section>
 
@@ -49,13 +49,16 @@ export default async function MailsPage() {
         </Alert>
       ) : (
         <MailsWorkspace
-          emails={data.emails}
-          syncStatus={data.syncStatus}
+          userId={data.userId}
+          userTimezone={data.userTimezone}
+          initialEmails={data.emails}
+          initialSyncStatus={data.syncStatus}
           courseCodes={data.courseCodes}
           mailFilterPrompt={data.mailFilterPrompt}
           hasActiveSyncToken={data.hasActiveSyncToken}
           hasGeminiKey={data.hasGeminiKey}
           hasGroqKey={data.hasGroqKey}
+          migrationV2Missing={data.migrationV2Missing}
         />
       )}
     </div>

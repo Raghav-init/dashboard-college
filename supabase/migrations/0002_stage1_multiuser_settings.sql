@@ -169,3 +169,4 @@ create policy "user_settings_delete_own"
   for delete
   to authenticated
   using ((select auth.uid()) = user_id);
+/

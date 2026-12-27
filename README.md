@@ -49,7 +49,7 @@ npm install
    - `0005_saturday_follow_day.sql`
    - `0006_stage3_syllabus.sql`
    - `0007_stage4_mails.sql`
-   - `0008_mail_rules_and_tabs.sql`
+   - `0009_mail_tabs_v2.sql` *(includes `mail_filter_prompt`, multi-tabs, read/hidden, cleanup safety, and Supabase Realtime — works even if `0008` was skipped)*
 4. Collect from **Project Settings → API**:
    - Project URL (`NEXT_PUBLIC_SUPABASE_URL`)
    - anon / publishable key (`NEXT_PUBLIC_SUPABASE_ANON_KEY`)

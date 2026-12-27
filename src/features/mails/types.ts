@@ -1,14 +1,14 @@
-export const MAIL_CATEGORIES = [
-  "Academics",
-  "Placements & Opportunities",
-  "Campus & Clubs",
-  "Admin & Fees",
-  "Other",
-] as const;
+import type {
+  HackathonTrack,
+  MailCategory,
+  MailTab,
+} from "./config.ts";
 
-export type MailCategory = (typeof MAIL_CATEGORIES)[number];
-export type MailTab = "All" | MailCategory;
+export type { HackathonTrack, MailCategory, MailTab };
+export { HACKATHON_TRACKS, MAIL_CATEGORIES, MAIL_TABS } from "./config.ts";
+
 export type MailStatus = "waiting" | "sorted";
+export type MailHiddenReason = "user_rule" | "cleanup" | "manual";
 
 export interface MailItem {
   id: string;
@@ -16,7 +16,9 @@ export interface MailItem {
   subject: string;
   sender: string | null;
   summary: string | null;
-  category: MailCategory;
+  category: string;
+  categories: string[];
+  hackathon_track: HackathonTrack | null;
   course_code: string | null;
   received_at: string;
   event_date: string | null;
@@ -24,6 +26,13 @@ export interface MailItem {
   gmail_url: string | null;
   needs_review: boolean;
   status: MailStatus;
+  is_read: boolean;
+  read_at: string | null;
+  is_hidden: boolean;
+  hidden_at: string | null;
+  hidden_reason: MailHiddenReason | null;
+  prevent_auto_hide: boolean;
+  tabs_manually_set: boolean;
   last_error: string | null;
 }
 
@@ -38,6 +47,8 @@ export interface MailsPageData {
   status: "ok" | "error";
   errorTitle?: string;
   errorMessage?: string;
+  userId: string | null;
+  userTimezone: string | null;
   emails: MailItem[];
   syncStatus: MailSyncStatus | null;
   courseCodes: string[];
@@ -45,4 +56,5 @@ export interface MailsPageData {
   hasActiveSyncToken: boolean;
   hasGeminiKey: boolean;
   hasGroqKey: boolean;
+  migrationV2Missing: boolean;
 }

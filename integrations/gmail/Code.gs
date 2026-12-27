@@ -6,15 +6,18 @@
  *   DASHBOARD_URL  = https://your-instance.onrender.com
  *   SYNC_TOKEN     = <personal token generated on /settings>
  *
- * Then add a Time-driven trigger for syncNewEmails (Every hour).
- * Syncs ALL unread emails not yet labeled "DashboardSynced" (in batches of 40).
- * Messages are labeled ONLY after the app confirms receipt in acknowledged_ids,
- * so retries happen safely while the server wakes up.
+ * Then add a Time-driven trigger for syncNewEmails (Every hour, or every 30 min).
+ * Fetches mail newer than 20 days without the "DashboardSynced" label (read OR unread),
+ * in small batches of 10 so requests stay fast and avoid AI rate limits.
+ *
+ * IMPORTANT: Messages are labeled "DashboardSynced" ONLY after the server
+ * confirms each id in acknowledged_ids. Unprocessed emails stay unlabeled
+ * and are automatically retried on the next run (never lost).
  */
 
 const SYNC_LABEL_NAME = "DashboardSynced";
-const MAX_MESSAGES_PER_RUN = 40;
-const SEARCH_QUERY = "is:unread -label:" + SYNC_LABEL_NAME;
+const MAX_MESSAGES_PER_RUN = 10;
+const SEARCH_QUERY = "newer_than:20d -label:" + SYNC_LABEL_NAME;
 
 function getOrCreateLabel_(name) {
   let label = GmailApp.getUserLabelByName(name);
@@ -45,6 +48,7 @@ function syncNewEmails() {
   const label = getOrCreateLabel_(SYNC_LABEL_NAME);
   const threads = GmailApp.search(SEARCH_QUERY, 0, MAX_MESSAGES_PER_RUN);
   if (threads.length === 0) {
+    console.log("No new mail to sync.");
     return;
   }
 
@@ -77,6 +81,7 @@ function syncNewEmails() {
   }
 
   if (payloadEmails.length === 0) {
+    console.log("All checked messages were skipped as sensitive (OTP/password).");
     return;
   }
 
@@ -97,7 +102,7 @@ function syncNewEmails() {
     console.error(
       "Sync failed with HTTP " +
         code +
-        ". If this is 307/404, confirm the latest deploy is Live on Render."
+        ". Messages were NOT labeled and will retry automatically."
     );
     return;
   }
@@ -123,11 +128,17 @@ function syncNewEmails() {
   console.log(
     "Synced batch: sorted=" +
       (result.sorted || 0) +
+      ", hidden=" +
+      (result.hidden || 0) +
       ", waiting=" +
       (result.waiting || 0) +
-      ", ignored=" +
-      (result.ignored || 0) +
+      ", deferred_retry=" +
+      (result.deferred || 0) +
       ", skipped_sensitive=" +
-      (result.skipped_sensitive || 0)
+      (result.skipped_sensitive || 0) +
+      ", cleanup_hidden=" +
+      (result.cleanup_hidden || 0) +
+      ", cleanup_deleted=" +
+      (result.cleanup_deleted || 0)
   );
 }
