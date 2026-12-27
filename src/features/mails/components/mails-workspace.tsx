@@ -2,7 +2,14 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { ExternalLink, Mail, RefreshCw, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  ExternalLink,
+  Mail,
+  RefreshCw,
+  SlidersHorizontal,
+  Trash2,
+} from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,14 +24,15 @@ import {
   deleteMailAction,
   moveMailCategoryAction,
   retryWaitingMailsAction,
+  saveMailFilterPromptAction,
 } from "@/features/mails/actions";
 import { formatMailDate, sortMailsForTab } from "@/features/mails/logic";
 import { getSafeGmailUrl } from "@/features/mails/privacy";
 import {
   MAIL_CATEGORIES,
-  type MailCategory,
   type MailItem,
   type MailSyncStatus,
+  type MailTab,
 } from "@/features/mails/types";
 import { cn } from "@/lib/utils";
 
@@ -32,46 +40,57 @@ interface MailsWorkspaceProps {
   emails: MailItem[];
   syncStatus: MailSyncStatus | null;
   courseCodes: string[];
+  mailFilterPrompt: string;
   hasActiveSyncToken: boolean;
   hasGeminiKey: boolean;
   hasGroqKey: boolean;
 }
 
+const ALL_TABS: MailTab[] = ["All", ...MAIL_CATEGORIES];
+
 export function MailsWorkspace({
   emails,
   syncStatus,
   courseCodes,
+  mailFilterPrompt,
   hasActiveSyncToken,
   hasGeminiKey,
   hasGroqKey,
 }: MailsWorkspaceProps) {
-  const [activeTab, setActiveTab] = useState<MailCategory>("Clubs");
+  const [activeTab, setActiveTab] = useState<MailTab>("All");
   const [selectedCourseCode, setSelectedCourseCode] = useState<string>("all");
   const [onlyNeedsReview, setOnlyNeedsReview] = useState(false);
+  const [filterRulesText, setFilterRulesText] = useState(mailFilterPrompt);
+  const [rulesMessage, setRulesMessage] = useState<string | null>(null);
+  const [rulesError, setRulesError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [isSavingRules, startSaveRules] = useTransition();
 
   const waitingCount = emails.filter((mail) => mail.status === "waiting").length;
   const reviewCount = emails.filter((mail) => mail.needs_review).length;
 
-  const countByCategory = new Map<MailCategory, number>();
+  const countByTab = new Map<MailTab, number>();
+  countByTab.set("All", emails.length);
   for (const cat of MAIL_CATEGORIES) {
-    countByCategory.set(cat, 0);
+    countByTab.set(cat, 0);
   }
   for (const mail of emails) {
-    countByCategory.set(
+    countByTab.set(
       mail.category,
-      (countByCategory.get(mail.category) ?? 0) + 1,
+      (countByTab.get(mail.category) ?? 0) + 1,
     );
   }
 
-  let visibleMails = emails.filter((mail) =>
-    onlyNeedsReview ? mail.needs_review : mail.category === activeTab,
-  );
+  let visibleMails = emails.filter((mail) => {
+    if (onlyNeedsReview) return mail.needs_review;
+    if (activeTab === "All") return true;
+    return mail.category === activeTab;
+  });
   if (
     !onlyNeedsReview &&
-    activeTab === "Subjects" &&
+    activeTab === "Academics" &&
     selectedCourseCode !== "all"
   ) {
     visibleMails = visibleMails.filter(
@@ -82,6 +101,20 @@ export function MailsWorkspace({
     onlyNeedsReview ? "Review" : activeTab,
     visibleMails,
   );
+
+  const handleSaveRules = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setRulesError(null);
+    setRulesMessage(null);
+    startSaveRules(async () => {
+      const res = await saveMailFilterPromptAction(filterRulesText);
+      if (!res.ok) {
+        setRulesError(res.error ?? "Could not save instructions.");
+        return;
+      }
+      setRulesMessage(res.message ?? "Saved.");
+    });
+  };
 
   const handleMove = (mailId: string, category: string) => {
     setError(null);
@@ -151,9 +184,7 @@ export function MailsWorkspace({
               <Badge variant={hasActiveSyncToken ? "ok" : "neutral"}>
                 {hasActiveSyncToken ? "Sync token active" : "No sync token"}
               </Badge>
-              <Badge
-                variant={hasGeminiKey || hasGroqKey ? "ok" : "warning"}
-              >
+              <Badge variant={hasGeminiKey || hasGroqKey ? "ok" : "warning"}>
                 {hasGeminiKey
                   ? "Gemini ready"
                   : hasGroqKey
@@ -167,8 +198,8 @@ export function MailsWorkspace({
         {!hasActiveSyncToken || (!hasGeminiKey && !hasGroqKey) ? (
           <CardContent className="pt-0">
             <Alert variant="info" className="text-xs leading-relaxed">
-              To start syncing your Gmail: create a personal sync token and add
-              your Gemini (and optional Groq backup) key in{" "}
+              Create a personal sync token and add your Gemini (and optional
+              Groq backup) key in{" "}
               <Link
                 href="/settings"
                 className="font-medium text-accent underline-offset-2 hover:underline"
@@ -179,14 +210,70 @@ export function MailsWorkspace({
               <code translate="no" className="text-ink">
                 integrations/gmail/Code.gs
               </code>{" "}
-              in your own Gmail (see{" "}
-              <code translate="no" className="text-ink">
-                integrations/gmail/SETUP.md
-              </code>
-              ).
+              in your Gmail.
             </Alert>
           </CardContent>
         ) : null}
+      </Card>
+
+      <Card>
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-ink">
+                  Filter rules (instructions for AI)
+                </p>
+                <p className="text-xs text-ink-muted">
+                  Tell Gemini/Groq how to sort your emails and which ones to
+                  hide.
+                </p>
+              </div>
+            </div>
+            <ChevronDown
+              className="h-4 w-4 shrink-0 text-ink-muted transition-transform group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </summary>
+
+          <form
+            onSubmit={handleSaveRules}
+            className="space-y-3 border-t border-line p-4"
+          >
+            <textarea
+              aria-label="Personal AI email filtering instructions"
+              rows={4}
+              value={filterRulesText}
+              onChange={(event) => setFilterRulesText(event.target.value)}
+              placeholder={
+                "Examples:\n- Ignore marketing newsletters, LinkedIn digests, and course ads.\n- Put anything mentioning hackathon or internship under Placements & Opportunities.\n- Put messages from faculty or exam cell under Academics."
+              }
+              disabled={isSavingRules}
+              className="flex w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs leading-relaxed text-ink placeholder:text-ink-muted/70 focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent/30 disabled:opacity-50"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Button type="submit" size="sm" disabled={isSavingRules}>
+                {isSavingRules ? "Saving…" : "Save instructions"}
+              </Button>
+              <span className="text-[11px] text-ink-muted tabular-nums">
+                {filterRulesText.length}/2000
+              </span>
+            </div>
+            {rulesError ? (
+              <p role="alert" aria-live="polite" className="text-xs text-danger">
+                {rulesError}
+              </p>
+            ) : null}
+            {rulesMessage ? (
+              <p role="status" aria-live="polite" className="text-xs text-ok">
+                {rulesMessage}
+              </p>
+            ) : null}
+          </form>
+        </details>
       </Card>
 
       {waitingCount > 0 ? (
@@ -227,27 +314,27 @@ export function MailsWorkspace({
           aria-label="Email categories"
           className="flex flex-wrap gap-1.5"
         >
-          {MAIL_CATEGORIES.map((category) => {
-            const count = countByCategory.get(category) ?? 0;
-            const active = !onlyNeedsReview && activeTab === category;
+          {ALL_TABS.map((tab) => {
+            const count = countByTab.get(tab) ?? 0;
+            const active = !onlyNeedsReview && activeTab === tab;
             return (
               <button
-                key={category}
+                key={tab}
                 role="tab"
                 type="button"
                 aria-selected={active}
                 onClick={() => {
                   setOnlyNeedsReview(false);
-                  setActiveTab(category);
+                  setActiveTab(tab);
                 }}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                  "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                   active
                     ? "border-accent bg-accent text-white"
                     : "border-line bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink",
                 )}
               >
-                <span>{category}</span>
+                <span>{tab}</span>
                 {count > 0 ? (
                   <span
                     className={cn(
@@ -269,7 +356,7 @@ export function MailsWorkspace({
               type="button"
               onClick={() => setOnlyNeedsReview((prev) => !prev)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors",
+                "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                 onlyNeedsReview
                   ? "border-warning bg-warning text-white"
                   : "border-warning/40 bg-warning-soft text-warning hover:bg-warning/15",
@@ -281,7 +368,9 @@ export function MailsWorkspace({
           ) : null}
         </div>
 
-        {!onlyNeedsReview && activeTab === "Subjects" && courseCodes.length > 0 ? (
+        {!onlyNeedsReview &&
+        activeTab === "Academics" &&
+        courseCodes.length > 0 ? (
           <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-line bg-surface p-2">
             <button
               type="button"
@@ -320,7 +409,9 @@ export function MailsWorkspace({
           <CardContent className="p-8 text-center text-sm text-ink-muted">
             {onlyNeedsReview
               ? "No emails need review right now."
-              : `No emails in ${activeTab} yet.`}
+              : activeTab === "All"
+                ? "No synced emails yet."
+                : `No emails in ${activeTab} yet.`}
           </CardContent>
         </Card>
       ) : (
@@ -336,6 +427,9 @@ export function MailsWorkspace({
                         <p className="break-words text-sm font-semibold text-ink">
                           {mail.subject}
                         </p>
+                        {activeTab === "All" ? (
+                          <Badge variant="neutral">{mail.category}</Badge>
+                        ) : null}
                         {mail.needs_review ? (
                           <Badge variant="warning">Needs review</Badge>
                         ) : null}

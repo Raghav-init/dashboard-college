@@ -18,13 +18,14 @@ export const loadMailsData = cache(async (): Promise<MailsPageData> => {
       emails: [],
       syncStatus: null,
       courseCodes: [],
+      mailFilterPrompt: "",
       hasActiveSyncToken: false,
       hasGeminiKey: false,
       hasGroqKey: false,
     };
   }
 
-  const [mailsRes, statusRes, tokenRes, keysRes, timetableRes] =
+  const [mailsRes, statusRes, tokenRes, keysRes, timetableRes, settingsRes] =
     await Promise.all([
       supabase
         .from("emails")
@@ -32,7 +33,7 @@ export const loadMailsData = cache(async (): Promise<MailsPageData> => {
           "id, gmail_message_id, subject, sender, summary, category, course_code, received_at, event_date, deadline_date, gmail_url, needs_review, status, last_error",
         )
         .order("received_at", { ascending: false })
-        .limit(300),
+        .limit(500),
       supabase
         .from("mail_sync_status")
         .select(
@@ -49,9 +50,11 @@ export const loadMailsData = cache(async (): Promise<MailsPageData> => {
         .from("user_api_keys")
         .select("provider")
         .in("provider", ["gemini", "groq"]),
+      supabase.from("timetable_entries").select("course_code, is_lab"),
       supabase
-        .from("timetable_entries")
-        .select("course_code, is_lab"),
+        .from("user_settings")
+        .select("mail_filter_prompt")
+        .maybeSingle(),
     ]);
 
   const firstError = mailsRes.error ?? statusRes.error;
@@ -74,6 +77,7 @@ export const loadMailsData = cache(async (): Promise<MailsPageData> => {
       emails: [],
       syncStatus: null,
       courseCodes: [],
+      mailFilterPrompt: "",
       hasActiveSyncToken: false,
       hasGeminiKey: false,
       hasGroqKey: false,
@@ -86,12 +90,17 @@ export const loadMailsData = cache(async (): Promise<MailsPageData> => {
     .map((row) => String(row.course_code));
 
   const providers = new Set((keysRes.data ?? []).map((row) => row.provider));
+  const mailFilterPrompt = settingsRes.error
+    ? ""
+    : ((settingsRes.data?.mail_filter_prompt as string | null | undefined) ??
+      "");
 
   return {
     status: "ok",
     emails,
     syncStatus: (statusRes.data as MailSyncStatus | null) ?? null,
     courseCodes: getUniqueMailCourseCodes(emails, timetableCodes),
+    mailFilterPrompt,
     hasActiveSyncToken: Boolean(tokenRes.data?.id),
     hasGeminiKey: providers.has("gemini"),
     hasGroqKey: providers.has("groq"),

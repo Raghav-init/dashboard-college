@@ -73,8 +73,8 @@ export async function POST(request: NextRequest) {
   const userId = tokenRow.user_id;
   const nowIso = new Date().toISOString();
 
-  // Record token usage and load user's course codes in parallel
-  const [, timetableRes] = await Promise.all([
+  // Record token usage, load user's course codes, and load user's AI filter rules in parallel
+  const [, timetableRes, settingsRes] = await Promise.all([
     admin
       .from("user_sync_tokens")
       .update({ last_used_at: nowIso })
@@ -83,6 +83,11 @@ export async function POST(request: NextRequest) {
       .from("timetable_entries")
       .select("course_code, is_lab")
       .eq("user_id", userId),
+    admin
+      .from("user_settings")
+      .select("mail_filter_prompt")
+      .eq("user_id", userId)
+      .maybeSingle(),
   ]);
 
   const courseCodes = Array.from(
@@ -93,14 +98,20 @@ export async function POST(request: NextRequest) {
     ),
   );
 
+  const userFilterPrompt = settingsRes.error
+    ? null
+    : ((settingsRes.data?.mail_filter_prompt as string | null | undefined) ??
+      null);
+
   const acknowledgedIds: string[] = [];
   let sortedCount = 0;
   let waitingCount = 0;
+  let ignoredCount = 0;
   let skippedSensitiveCount = 0;
   let lastAiErrorCode: "missing_key" | "rate_limit" | "failed" | null = null;
 
   for (const incoming of parsed.data.emails) {
-    // Skip OTP, verification code, and password-reset emails completely
+    // Hard privacy rule: always skip OTP/password emails before AI or storage
     if (isOtpOrPasswordEmail(incoming.subject, incoming.body)) {
       skippedSensitiveCount += 1;
       acknowledgedIds.push(incoming.gmail_message_id);
@@ -111,7 +122,6 @@ export async function POST(request: NextRequest) {
     const receivedAt = incoming.received_at ?? nowIso;
     const safeUrl = getSafeGmailUrl(incoming.gmail_url);
 
-    // Check if already stored to avoid duplicate processing
     const { data: existing } = await admin
       .from("emails")
       .select("id, status")
@@ -131,10 +141,18 @@ export async function POST(request: NextRequest) {
       sanitizedBody,
       receivedAt,
       courseCodes,
+      userFilterPrompt,
       supabaseOverride: admin,
     });
 
     if (sortResult.ok) {
+      // Honor the user's personal "do not show / ignore" rule without cluttering the DB
+      if (sortResult.result.ignore) {
+        ignoredCount += 1;
+        acknowledgedIds.push(incoming.gmail_message_id);
+        continue;
+      }
+
       const { error: saveError } = await admin.from("emails").upsert(
         {
           user_id: userId,
@@ -189,20 +207,19 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  // Record sync status
   await admin.from("mail_sync_status").upsert(
     {
       user_id: userId,
       last_attempt_at: nowIso,
       last_success_at: nowIso,
       last_synced_count: sortedCount + waitingCount,
-      last_error: waitingCount > 0 ? "Some emails are waiting for AI sorting." : null,
+      last_error:
+        waitingCount > 0 ? "Some emails are waiting for AI sorting." : null,
       updated_at: nowIso,
     },
     { onConflict: "user_id" },
   );
 
-  // Create a helpful per-user alert when emails are queued as waiting
   if (waitingCount > 0) {
     const alertKind =
       lastAiErrorCode === "missing_key"
@@ -248,6 +265,7 @@ export async function POST(request: NextRequest) {
     acknowledged_ids: acknowledgedIds,
     sorted: sortedCount,
     waiting: waitingCount,
+    ignored: ignoredCount,
     skipped_sensitive: skippedSensitiveCount,
   });
 }

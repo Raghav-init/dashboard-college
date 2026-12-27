@@ -35,10 +35,11 @@ export const incomingEmailSchema = z.object({
 });
 
 export const incomingMailSyncSchema = z.object({
-  emails: z.array(incomingEmailSchema).min(1).max(25),
+  emails: z.array(incomingEmailSchema).min(1).max(50),
 });
 
 export const aiSortedMailSchema = z.object({
+  ignore: z.boolean().default(false),
   category: mailCategorySchema.default("Other"),
   course_code: z
     .string()
@@ -58,6 +59,11 @@ export const aiSortedMailSchema = z.object({
   deadline_date: isoDateOrNull,
   needs_review: z.boolean().default(false),
 });
+
+export const mailFilterPromptSchema = z
+  .string()
+  .trim()
+  .max(2000, "Filter instructions must be 2,000 characters or fewer.");
 
 export type IncomingEmail = z.infer<typeof incomingEmailSchema>;
 export type AiSortedMail = z.infer<typeof aiSortedMailSchema>;

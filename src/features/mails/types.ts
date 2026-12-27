@@ -1,18 +1,13 @@
 export const MAIL_CATEGORIES = [
-  "Clubs",
-  "Subjects",
-  "Events",
-  "Placements & Internships",
-  "Exams & Assignments",
-  "Class Notices",
-  "Professors",
+  "Academics",
+  "Placements & Opportunities",
+  "Campus & Clubs",
   "Admin & Fees",
-  "Opportunities",
-  "Campus Life",
   "Other",
 ] as const;
 
 export type MailCategory = (typeof MAIL_CATEGORIES)[number];
+export type MailTab = "All" | MailCategory;
 export type MailStatus = "waiting" | "sorted";
 
 export interface MailItem {
@@ -46,6 +41,7 @@ export interface MailsPageData {
   emails: MailItem[];
   syncStatus: MailSyncStatus | null;
   courseCodes: string[];
+  mailFilterPrompt: string;
   hasActiveSyncToken: boolean;
   hasGeminiKey: boolean;
   hasGroqKey: boolean;

@@ -7,14 +7,14 @@
  *   SYNC_TOKEN     = <personal token generated on /settings>
  *
  * Then add a Time-driven trigger for syncNewEmails (Every hour).
- * Messages are marked with the "DashboardSynced" label ONLY after the app
- * confirms receipt in acknowledged_ids, so retries happen safely while the
- * server wakes up.
+ * Syncs ALL unread emails not yet labeled "DashboardSynced" (in batches of 40).
+ * Messages are labeled ONLY after the app confirms receipt in acknowledged_ids,
+ * so retries happen safely while the server wakes up.
  */
 
 const SYNC_LABEL_NAME = "DashboardSynced";
-const MAX_MESSAGES_PER_RUN = 20;
-const SEARCH_QUERY = "newer_than:7d -label:" + SYNC_LABEL_NAME;
+const MAX_MESSAGES_PER_RUN = 40;
+const SEARCH_QUERY = "is:unread -label:" + SYNC_LABEL_NAME;
 
 function getOrCreateLabel_(name) {
   let label = GmailApp.getUserLabelByName(name);
@@ -97,7 +97,7 @@ function syncNewEmails() {
     console.error(
       "Sync failed with HTTP " +
         code +
-        ". If this is 307/404, confirm the latest deploy with Stage 4 is Live on Render."
+        ". If this is 307/404, confirm the latest deploy is Live on Render."
     );
     return;
   }
@@ -107,16 +107,27 @@ function syncNewEmails() {
     result = JSON.parse(bodyText || "{}");
   } catch (err) {
     console.error(
-      "Expected JSON from /api/mails/sync but received HTML/text. Confirm DASHBOARD_URL and that Stage 4 is Live on Render."
+      "Expected JSON from /api/mails/sync but received HTML/text. Confirm DASHBOARD_URL and deploy status."
     );
     return;
   }
-  const acknowledged = result.acknowledged_ids || [];
 
+  const acknowledged = result.acknowledged_ids || [];
   for (let j = 0; j < acknowledged.length; j++) {
     const thread = messageById[acknowledged[j]];
     if (thread) {
       thread.addLabel(label);
     }
   }
+
+  console.log(
+    "Synced batch: sorted=" +
+      (result.sorted || 0) +
+      ", waiting=" +
+      (result.waiting || 0) +
+      ", ignored=" +
+      (result.ignored || 0) +
+      ", skipped_sensitive=" +
+      (result.skipped_sensitive || 0)
+  );
 }

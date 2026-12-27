@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { mailCategorySchema } from "@/features/mails/schema";
+import {
+  mailCategorySchema,
+  mailFilterPromptSchema,
+} from "@/features/mails/schema";
 import { sortEmailWithUserAi } from "@/lib/ai/sort-email";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -12,6 +15,60 @@ export interface MailActionResult {
   ok: boolean;
   message?: string;
   error?: string;
+}
+
+export async function saveMailFilterPromptAction(
+  promptInput: string,
+): Promise<MailActionResult> {
+  const parsed = mailFilterPromptSchema.safeParse(promptInput);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error:
+        parsed.error.issues[0]?.message ?? "Check your filter instructions.",
+    };
+  }
+
+  const supabase = await createServerSupabaseClient();
+  if (!supabase) {
+    return { ok: false, error: "Supabase is not configured." };
+  }
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) {
+    return { ok: false, error: "Sign in again to save filter instructions." };
+  }
+
+  const { error } = await supabase.from("user_settings").upsert(
+    {
+      user_id: user.id,
+      mail_filter_prompt: parsed.data || null,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "user_id" },
+  );
+
+  if (error) {
+    const isMissingColumn =
+      error.code === "42703" || error.code === "PGRST204";
+    return {
+      ok: false,
+      error: isMissingColumn
+        ? "Run supabase/migrations/0008_mail_rules_and_tabs.sql in Supabase SQL Editor, then try again."
+        : "Could not save your filter instructions.",
+    };
+  }
+
+  revalidatePath("/mails");
+  return {
+    ok: true,
+    message: parsed.data
+      ? "Filter instructions saved. They will apply to all new and retried emails."
+      : "Filter instructions cleared.",
+  };
 }
 
 export async function moveMailCategoryAction(
@@ -105,21 +162,27 @@ export async function retryWaitingMailsAction(): Promise<MailActionResult> {
     return { ok: false, error: "Sign in again to retry sorting." };
   }
 
-  const [{ data: waitingRows, error: fetchError }, { data: timetableRows }] =
-    await Promise.all([
-      supabase
-        .from("emails")
-        .select(
-          "id, subject, sender, received_at, body_sanitized",
-        )
-        .eq("user_id", user.id)
-        .eq("status", "waiting")
-        .limit(15),
-      supabase
-        .from("timetable_entries")
-        .select("course_code, is_lab")
-        .eq("user_id", user.id),
-    ]);
+  const [
+    { data: waitingRows, error: fetchError },
+    { data: timetableRows },
+    settingsRes,
+  ] = await Promise.all([
+    supabase
+      .from("emails")
+      .select("id, subject, sender, received_at, body_sanitized")
+      .eq("user_id", user.id)
+      .eq("status", "waiting")
+      .limit(15),
+    supabase
+      .from("timetable_entries")
+      .select("course_code, is_lab")
+      .eq("user_id", user.id),
+    supabase
+      .from("user_settings")
+      .select("mail_filter_prompt")
+      .eq("user_id", user.id)
+      .maybeSingle(),
+  ]);
 
   if (fetchError) {
     return { ok: false, error: "Could not load waiting emails." };
@@ -137,7 +200,13 @@ export async function retryWaitingMailsAction(): Promise<MailActionResult> {
     ),
   );
 
+  const userFilterPrompt = settingsRes.error
+    ? null
+    : ((settingsRes.data?.mail_filter_prompt as string | null | undefined) ??
+      null);
+
   let sorted = 0;
+  let ignored = 0;
   let lastError = "";
   const nowIso = new Date().toISOString();
 
@@ -149,9 +218,20 @@ export async function retryWaitingMailsAction(): Promise<MailActionResult> {
       sanitizedBody: row.body_sanitized ?? "",
       receivedAt: row.received_at,
       courseCodes,
+      userFilterPrompt,
     });
 
     if (result.ok) {
+      if (result.result.ignore) {
+        await supabase
+          .from("emails")
+          .delete()
+          .eq("id", row.id)
+          .eq("user_id", user.id);
+        ignored += 1;
+        continue;
+      }
+
       const { error: updateError } = await supabase
         .from("emails")
         .update({
@@ -179,15 +259,15 @@ export async function retryWaitingMailsAction(): Promise<MailActionResult> {
   revalidatePath("/mails");
   revalidatePath("/");
 
-  if (sorted === 0 && lastError) {
+  if (sorted === 0 && ignored === 0 && lastError) {
     return { ok: false, error: lastError };
   }
 
+  const ignoredNote = ignored > 0 ? `, ignored ${ignored}` : "";
   return {
     ok: true,
-    message:
-      lastError
-        ? `Sorted ${sorted} email(s) before hitting an error: ${lastError}`
-        : `Sorted ${sorted} waiting email(s).`,
+    message: lastError
+      ? `Sorted ${sorted}${ignoredNote} before hitting an error: ${lastError}`
+      : `Sorted ${sorted} email(s)${ignoredNote}.`,
   };
 }

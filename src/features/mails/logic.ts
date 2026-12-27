@@ -1,7 +1,7 @@
 import type { MailItem } from "./types.ts";
 
 export function sortMailsForTab(tab: string, emails: MailItem[]): MailItem[] {
-  if (tab === "Events") {
+  if (tab === "Campus & Clubs") {
     return emails.toSorted((a, b) => {
       if (a.event_date && b.event_date) {
         return a.event_date.localeCompare(b.event_date);
@@ -27,7 +27,7 @@ export function getUniqueMailCourseCodes(
     if (trimmed) set.add(trimmed);
   }
   for (const email of emails) {
-    if (email.category === "Subjects" && email.course_code?.trim()) {
+    if (email.category === "Academics" && email.course_code?.trim()) {
       set.add(email.course_code.trim());
     }
   }

@@ -52,6 +52,7 @@ export default async function MailsPage() {
           emails={data.emails}
           syncStatus={data.syncStatus}
           courseCodes={data.courseCodes}
+          mailFilterPrompt={data.mailFilterPrompt}
           hasActiveSyncToken={data.hasActiveSyncToken}
           hasGeminiKey={data.hasGeminiKey}
           hasGroqKey={data.hasGroqKey}

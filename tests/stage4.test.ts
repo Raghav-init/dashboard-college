@@ -9,6 +9,7 @@ import {
 import {
   aiSortedMailSchema,
   incomingMailSyncSchema,
+  mailFilterPromptSchema,
 } from "../src/features/mails/schema.ts";
 import type { MailItem } from "../src/features/mails/types.ts";
 
@@ -51,7 +52,7 @@ describe("email privacy scrubber", () => {
 });
 
 describe("mail schemas and sorting", () => {
-  it("validates sync batch and AI sorted JSON output", () => {
+  it("validates sync batch, AI sorted JSON with ignore flag, and user filter prompt", () => {
     assert.equal(
       incomingMailSyncSchema.safeParse({
         emails: [
@@ -66,7 +67,8 @@ describe("mail schemas and sorting", () => {
     );
 
     const parsed = aiSortedMailSchema.safeParse({
-      category: "Events",
+      ignore: false,
+      category: "Campus & Clubs",
       course_code: null,
       summary: "Annual cultural meetup",
       event_date: "2027-01-10",
@@ -77,10 +79,29 @@ describe("mail schemas and sorting", () => {
     if (parsed.success) {
       assert.equal(parsed.data.event_date, "2027-01-10");
       assert.equal(parsed.data.deadline_date, null);
+      assert.equal(parsed.data.ignore, false);
     }
+
+    const ignored = aiSortedMailSchema.safeParse({
+      ignore: true,
+      category: "Other",
+    });
+    assert.equal(ignored.success, true);
+    if (ignored.success) {
+      assert.equal(ignored.data.ignore, true);
+    }
+
+    assert.equal(
+      mailFilterPromptSchema.safeParse("Ignore ads and newsletters.").success,
+      true,
+    );
+    assert.equal(
+      mailFilterPromptSchema.safeParse("x".repeat(2001)).success,
+      false,
+    );
   });
 
-  it("sorts Events tab by event_date ascending", () => {
+  it("sorts Campus & Clubs tab by event_date ascending", () => {
     const sample: MailItem[] = [
       {
         id: "m1",
@@ -88,7 +109,7 @@ describe("mail schemas and sorting", () => {
         subject: "Later Event",
         sender: null,
         summary: null,
-        category: "Events",
+        category: "Campus & Clubs",
         course_code: null,
         received_at: "2026-12-27T00:00:00Z",
         event_date: "2027-02-01",
@@ -104,7 +125,7 @@ describe("mail schemas and sorting", () => {
         subject: "Sooner Event",
         sender: null,
         summary: null,
-        category: "Events",
+        category: "Campus & Clubs",
         course_code: null,
         received_at: "2026-12-20T00:00:00Z",
         event_date: "2027-01-05",
@@ -117,7 +138,7 @@ describe("mail schemas and sorting", () => {
     ];
 
     assert.deepEqual(
-      sortMailsForTab("Events", sample).map((m) => m.id),
+      sortMailsForTab("Campus & Clubs", sample).map((m) => m.id),
       ["m2", "m1"],
     );
   });
