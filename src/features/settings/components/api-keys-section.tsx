@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition } from "react";
 import { Check, Copy, ExternalLink, KeyRound, Trash2 } from "lucide-react";
+import { useToast } from "@/components/toast-provider";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,7 @@ function ApiKeyRow({
     saveApiKeyAction,
     initialResult,
   );
+  const { showToast } = useToast();
   const [inputValue, setInputValue] = useState("");
   const [copiedInput, setCopiedInput] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -58,9 +60,11 @@ function ApiKeyRow({
     try {
       await navigator.clipboard.writeText(trimmed);
       setCopiedInput(true);
+      showToast(`${meta.name} copied.`, "ok");
       window.setTimeout(() => setCopiedInput(false), 1800);
     } catch {
       setDeleteError("Could not copy automatically. Copy the key manually.");
+      showToast("Could not copy automatically.", "error");
     }
   };
 
@@ -201,6 +205,7 @@ export function ApiKeysSection({
   savedKeys,
   encryptionConfigured,
 }: ApiKeysSectionProps) {
+  const { showToast } = useToast();
   const byProvider = new Map(savedKeys.map((item) => [item.provider, item]));
   const [copiedUrl, setCopiedUrl] = useState(false);
 
@@ -208,9 +213,10 @@ export function ApiKeysSection({
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopiedUrl(true);
+      showToast("Settings link copied.", "ok");
       window.setTimeout(() => setCopiedUrl(false), 1800);
     } catch {
-      // Ignore clipboard failures
+      showToast("Could not copy link.", "error");
     }
   };
 

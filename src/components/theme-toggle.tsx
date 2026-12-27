@@ -44,7 +44,7 @@ function applyTheme(next: "dark" | "light") {
   }
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   if (metaThemeColor) {
-    metaThemeColor.setAttribute("content", isDark ? "#131b26" : "#25548F");
+    metaThemeColor.setAttribute("content", isDark ? "#121923" : "#22508a");
   }
   window.dispatchEvent(new Event(THEME_EVENT));
 }

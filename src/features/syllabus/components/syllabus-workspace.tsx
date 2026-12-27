@@ -61,10 +61,10 @@ export function SyllabusWorkspace({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={overall.percent}
-            className="h-2 w-full overflow-hidden rounded-full bg-surface-muted"
+            className="h-2.5 w-full overflow-hidden rounded-full bg-surface-muted"
           >
             <div
-              className="h-full rounded-full bg-accent transition-[width] duration-200"
+              className={`h-full rounded-full transition-[width] duration-200 ${overall.percent === 100 && overall.total > 0 ? "bg-ok" : "bg-accent-solid"}`}
               style={{ width: `${overall.percent}%` }}
             />
           </div>

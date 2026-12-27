@@ -202,7 +202,7 @@ export function AlertsBell({ result }: AlertsBellProps) {
           id="alerts-popover"
           role="dialog"
           aria-label="Alerts"
-          className="fixed inset-x-3 top-16 z-50 rounded-xl border border-line-strong bg-surface text-ink shadow-xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-[24rem] dark:shadow-black/50"
+          className="fixed inset-x-3 top-[calc(4rem+env(safe-area-inset-top))] z-50 rounded-xl border border-line-strong bg-surface text-ink shadow-xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-[24rem] dark:shadow-black/50"
         >
           <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
             <div className="flex items-center gap-2">

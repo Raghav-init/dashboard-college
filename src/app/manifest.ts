@@ -5,11 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "College Dashboard",
     short_name: "Dashboard",
     description:
-      "Personal college dashboard for timetable, syllabus, emails, to-do, exams, and GitHub activity.",
+      "Open-source college dashboard for timetable, syllabus, emails, deadlines, to-do, exams, and GitHub activity.",
     start_url: "/",
     display: "standalone",
-    background_color: "#F7F8FA",
-    theme_color: "#25548F",
+    background_color: "#f5f7fa",
+    theme_color: "#22508a",
     icons: [
       {
         src: "/icon.svg",

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CloudRain, CloudSun, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardHeader } from "@/components/ui/card";
 import {
   analyzeOpenMeteoWeather,
   buildOpenMeteoForecastUrl,
@@ -86,73 +85,70 @@ export function WeatherCardClient({
   }, [fetchFromBrowser, initialResult.status, location]);
 
   return (
-    <Card className="bg-surface">
-      <CardHeader className="space-y-1.5 p-4">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-medium text-ink-muted">
-            Weather &amp; rain warning
-          </p>
-          {result.status === "ok" && result.weather.rainWarning ? (
-            <CloudRain className="h-4 w-4 text-warning" aria-hidden="true" />
-          ) : (
-            <CloudSun className="h-4 w-4 text-accent" aria-hidden="true" />
-          )}
-        </div>
-
-        {result.status === "ok" ? (
-          <>
-            <p className="text-base font-semibold text-ink tabular-nums">
-              {result.weather.temperatureC}°C, {result.weather.conditionLabel}
-            </p>
-            <p className="text-xs leading-relaxed text-ink-muted">
-              {result.weather.locationLabel}
-            </p>
-            {result.weather.rainWarning ? (
-              <Badge variant="warning" className="mt-1 w-fit">
-                {result.weather.rainWarning}
-              </Badge>
-            ) : (
-              <p className="text-xs text-ok">No rain warning right now.</p>
-            )}
-          </>
-        ) : result.status === "error" ? (
-          <>
-            <p className="text-base font-semibold text-ink">
-              {isRetrying ? "Loading weather…" : "Weather unavailable"}
-            </p>
-            <p className="text-xs leading-relaxed text-ink-muted">
-              {isRetrying
-                ? "Fetching live weather directly from your browser."
-                : result.message}
-            </p>
-            {!isRetrying ? (
-              <button
-                type="button"
-                onClick={() => void fetchFromBrowser()}
-                className="mt-1 inline-flex w-fit items-center gap-1.5 text-xs font-medium text-accent hover:text-accent-hover"
-              >
-                <RefreshCw className="h-3 w-3" aria-hidden="true" />
-                <span>Retry</span>
-              </button>
-            ) : null}
-          </>
+    <div className="flex h-full flex-col justify-center space-y-1.5 p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-ink-muted">Weather</p>
+        {result.status === "ok" && result.weather.rainWarning ? (
+          <CloudRain className="h-4 w-4 text-warning" aria-hidden="true" />
         ) : (
-          <>
-            <p className="text-base font-semibold text-ink">
-              No location saved
-            </p>
-            <p className="text-xs leading-relaxed text-ink-muted">
-              <Link
-                href="/settings"
-                className="font-medium text-accent underline-offset-2 hover:underline"
-              >
-                Search your city in Settings
-              </Link>{" "}
-              to enable live weather.
-            </p>
-          </>
+          <CloudSun className="h-4 w-4 text-accent" aria-hidden="true" />
         )}
-      </CardHeader>
-    </Card>
+      </div>
+
+      {result.status === "ok" ? (
+        <>
+          <p className="text-lg font-semibold tracking-tight text-ink tabular-nums">
+            {result.weather.temperatureC}°C{" "}
+            <span className="text-sm font-normal text-ink-muted">
+              {result.weather.conditionLabel}
+            </span>
+          </p>
+          <p className="text-xs leading-relaxed text-ink-muted">
+            {result.weather.locationLabel}
+          </p>
+          {result.weather.rainWarning ? (
+            <Badge variant="warning" className="mt-0.5 w-fit">
+              {result.weather.rainWarning}
+            </Badge>
+          ) : (
+            <p className="text-xs text-ok">Clear for now</p>
+          )}
+        </>
+      ) : result.status === "error" ? (
+        <>
+          <p className="text-base font-semibold text-ink">
+            {isRetrying ? "Loading weather…" : "Weather unavailable"}
+          </p>
+          <p className="text-xs leading-relaxed text-ink-muted">
+            {isRetrying
+              ? "Fetching live weather from your browser…"
+              : result.message}
+          </p>
+          {!isRetrying ? (
+            <button
+              type="button"
+              onClick={() => void fetchFromBrowser()}
+              className="mt-1 inline-flex w-fit items-center gap-1.5 text-xs font-medium text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <RefreshCw className="h-3 w-3" aria-hidden="true" />
+              <span>Retry</span>
+            </button>
+          ) : null}
+        </>
+      ) : (
+        <>
+          <p className="text-base font-semibold text-ink">No location saved</p>
+          <p className="text-xs leading-relaxed text-ink-muted">
+            <Link
+              href="/settings"
+              className="font-medium text-accent underline-offset-2 hover:underline"
+            >
+              Add your city in Settings
+            </Link>{" "}
+            for live weather.
+          </p>
+        </>
+      )}
+    </div>
   );
 }

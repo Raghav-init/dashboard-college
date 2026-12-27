@@ -113,7 +113,7 @@ export function DeadlinesWorkspace({
       <div
         role="tablist"
         aria-label="Filter deadlines by source"
-        className="flex flex-wrap gap-2"
+        className="-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible"
       >
         {filterTabs.map((tab) => {
           const active = filter === tab.id;
@@ -125,7 +125,7 @@ export function DeadlinesWorkspace({
               aria-selected={active}
               onClick={() => setFilter(tab.id)}
               className={cn(
-                "inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                "inline-flex min-h-[38px] shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                 active
                   ? "border-accent-solid bg-accent-solid text-white"
                   : "border-line bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink",
@@ -295,7 +295,7 @@ export function DeadlinesWorkspace({
                             <div className="flex items-center gap-2 pt-0.5">
                               <div className="h-1.5 w-28 overflow-hidden rounded-full bg-surface-muted">
                                 <div
-                                  className="h-full rounded-full bg-accent-solid transition-all"
+                                  className="h-full rounded-full bg-accent-solid transition-[width] duration-200"
                                   style={{ width: `${exam.syllabusPercent}%` }}
                                 />
                               </div>

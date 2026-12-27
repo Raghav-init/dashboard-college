@@ -1,0 +1,60 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { getClassProgress } from "@/features/timetable/colors";
+import { getZonedDateInfo } from "@/features/timetable/logic";
+
+interface LiveClassProgressProps {
+  startTime: string;
+  endTime: string;
+  timezone: string | null;
+  initialNowMinutes: number;
+}
+
+export function LiveClassProgress({
+  startTime,
+  endTime,
+  timezone,
+  initialNowMinutes,
+}: LiveClassProgressProps) {
+  const [nowMinutes, setNowMinutes] = useState(initialNowMinutes);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setNowMinutes(getZonedDateInfo(new Date(), timezone).nowMinutes);
+    }, 30_000);
+    return () => window.clearInterval(interval);
+  }, [timezone]);
+
+  const progress = getClassProgress(startTime, endTime, nowMinutes);
+  if (!progress) return null;
+
+  const remainingLabel =
+    progress.remainingMinutes === 0
+      ? "Ending now"
+      : progress.remainingMinutes === 1
+        ? "1 min left"
+        : `${progress.remainingMinutes} min left`;
+
+  return (
+    <div className="space-y-1.5 pt-1">
+      <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-ink-muted tabular-nums">
+        <span>{progress.percent}% done</span>
+        <span>{remainingLabel}</span>
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Current class progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={progress.percent}
+        className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
+      >
+        <div
+          className="h-full rounded-full bg-accent-solid transition-[width] duration-300"
+          style={{ width: `${progress.percent}%` }}
+        />
+      </div>
+    </div>
+  );
+}

@@ -209,6 +209,13 @@ export function ExamsWorkspace({
                 ? courseById.get(exam.syllabus_course_id)
                 : null;
 
+              const shortCountdown =
+                countdown.status === "passed"
+                  ? "Done"
+                  : countdown.daysLeft === 0
+                    ? "Today"
+                    : `${countdown.daysLeft}d`;
+
               return (
                 <Card
                   key={exam.id}
@@ -216,77 +223,109 @@ export function ExamsWorkspace({
                     countdown.status === "passed" ? "opacity-65" : "",
                   )}
                 >
-                  <CardContent className="space-y-3 p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <p className="break-words text-base font-semibold text-ink">
-                            {exam.title}
-                          </p>
-                          <Badge
-                            variant={countdown.variant}
-                            className="tabular-nums"
-                          >
-                            {countdown.label}
-                          </Badge>
-                        </div>
-
-                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted tabular-nums">
-                          <span>{formatMailDate(exam.exam_date)}</span>
-                          {exam.exam_time ? (
-                            <span>{formatTimeShort(exam.exam_time)}</span>
-                          ) : null}
-                          {exam.room ? <span>Room {exam.room}</span> : null}
-                        </div>
-                      </div>
-
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        disabled={isPending}
-                        aria-label={`Delete exam ${exam.title}`}
-                        onClick={() => handleDelete(exam)}
-                      >
-                        <Trash2
-                          className="h-4 w-4 text-ink-muted hover:text-danger"
-                          aria-hidden="true"
-                        />
-                      </Button>
+                  <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4">
+                    <div
+                      className={cn(
+                        "flex h-14 w-16 shrink-0 flex-col items-center justify-center rounded-xl border text-center tabular-nums sm:h-16 sm:w-18",
+                        countdown.variant === "danger"
+                          ? "border-danger/30 bg-danger-soft text-danger"
+                          : countdown.variant === "warning"
+                            ? "border-warning/30 bg-warning-soft text-warning"
+                            : countdown.variant === "accent"
+                              ? "border-accent/25 bg-accent-soft text-accent"
+                              : "border-line bg-surface-muted text-ink-muted",
+                      )}
+                    >
+                      <span className="text-lg font-bold leading-none sm:text-xl">
+                        {shortCountdown}
+                      </span>
+                      <span className="mt-1 text-[10px] font-medium leading-none">
+                        {countdown.status === "passed"
+                          ? "passed"
+                          : countdown.daysLeft === 0
+                            ? "exam day"
+                            : "left"}
+                      </span>
                     </div>
 
-                    {linkedCourse ? (
-                      <div className="space-y-1.5 rounded-lg border border-line bg-canvas/50 p-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <Link
-                            href="/syllabus"
-                            className="font-medium text-accent hover:underline"
-                          >
-                            {linkedCourse.course_name}
-                            {linkedCourse.course_code
-                              ? ` (${linkedCourse.course_code})`
-                              : ""}
-                          </Link>
-                          <span className="font-semibold text-ink tabular-nums">
-                            {linkedCourse.percent}% ({linkedCourse.completed}/
-                            {linkedCourse.total})
-                          </span>
+                    <div className="min-w-0 flex-1 space-y-2.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="break-words text-base font-semibold text-ink">
+                              {exam.title}
+                            </p>
+                            <Badge
+                              variant={countdown.variant}
+                              className="tabular-nums"
+                            >
+                              {countdown.label}
+                            </Badge>
+                          </div>
+
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted tabular-nums">
+                            <span>{formatMailDate(exam.exam_date)}</span>
+                            {exam.exam_time ? (
+                              <span>{formatTimeShort(exam.exam_time)}</span>
+                            ) : null}
+                            {exam.room ? <span>Room {exam.room}</span> : null}
+                          </div>
                         </div>
-                        <div
-                          role="progressbar"
-                          aria-label={`${linkedCourse.course_name} syllabus progress`}
-                          aria-valuemin={0}
-                          aria-valuemax={100}
-                          aria-valuenow={linkedCourse.percent}
-                          className="h-2 w-full overflow-hidden rounded-full bg-surface-muted"
+
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={isPending}
+                          aria-label={`Delete exam ${exam.title}`}
+                          onClick={() => handleDelete(exam)}
                         >
-                          <div
-                            className="h-full rounded-full bg-accent transition-[width] duration-200"
-                            style={{ width: `${linkedCourse.percent}%` }}
+                          <Trash2
+                            className="h-4 w-4 text-ink-muted hover:text-danger"
+                            aria-hidden="true"
                           />
-                        </div>
+                        </Button>
                       </div>
-                    ) : null}
+
+                      {linkedCourse ? (
+                        <div className="space-y-1.5 rounded-lg border border-line bg-canvas/50 p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <Link
+                              href="/syllabus"
+                              className="font-medium text-accent hover:underline"
+                            >
+                              {linkedCourse.course_name}
+                              {linkedCourse.course_code
+                                ? ` (${linkedCourse.course_code})`
+                                : ""}
+                            </Link>
+                            <span className="font-semibold text-ink tabular-nums">
+                              {linkedCourse.percent}% ({linkedCourse.completed}/
+                              {linkedCourse.total})
+                            </span>
+                          </div>
+                          <div
+                            role="progressbar"
+                            aria-label={`${linkedCourse.course_name} syllabus progress`}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={linkedCourse.percent}
+                            className="h-2 w-full overflow-hidden rounded-full bg-surface-muted"
+                          >
+                            <div
+                              className={cn(
+                                "h-full rounded-full transition-[width] duration-200",
+                                linkedCourse.percent === 100 &&
+                                  linkedCourse.total > 0
+                                  ? "bg-ok"
+                                  : "bg-accent-solid",
+                              )}
+                              style={{ width: `${linkedCourse.percent}%` }}
+                            />
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
                   </CardContent>
                 </Card>
               );

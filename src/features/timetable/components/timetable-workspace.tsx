@@ -16,6 +16,8 @@ import {
   saveSaturdayFollowDayAction,
 } from "@/features/timetable/actions";
 import { TimetableUploadCard } from "@/features/timetable/components/timetable-upload-card";
+import { LiveClassProgress } from "@/features/home/components/live-class-progress";
+import { getCourseStripeClass } from "@/features/timetable/colors";
 import {
   DAY_NAMES,
   formatTimeRange,
@@ -253,19 +255,23 @@ export function TimetableWorkspace({
                   entry.end_time,
                 );
                 const tallLab = entry.is_lab || duration >= 90;
+                const stripeClass = getCourseStripeClass(
+                  entry.course_code ?? entry.subject,
+                );
 
                 return (
                   <div
                     key={entry.id}
                     className={cn(
-                      "flex flex-col justify-between gap-2 rounded-xl border bg-surface p-4 sm:flex-row sm:items-start",
+                      "flex flex-col justify-between gap-2 rounded-xl border border-l-4 bg-surface p-4 sm:flex-row sm:items-start",
+                      stripeClass,
                       isCurrent
                         ? "border-accent bg-accent-soft/40 ring-1 ring-accent/20"
                         : "border-line",
                       tallLab ? "min-h-[108px]" : "",
                     )}
                   >
-                    <div className="min-w-0 space-y-1.5">
+                    <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-medium text-ink-muted tabular-nums">
                           {formatTimeRange(entry.start_time, entry.end_time)}
@@ -286,6 +292,16 @@ export function TimetableWorkspace({
                         {entry.room ? <span>Room {entry.room}</span> : null}
                         {entry.teacher ? <span>{entry.teacher}</span> : null}
                       </div>
+                      {isCurrent ? (
+                        <div className="max-w-sm">
+                          <LiveClassProgress
+                            startTime={entry.start_time}
+                            endTime={entry.end_time}
+                            timezone={timezone}
+                            initialNowMinutes={summary.nowMinutes}
+                          />
+                        </div>
+                      ) : null}
                     </div>
 
                     <Button
@@ -336,7 +352,10 @@ export function TimetableWorkspace({
                           <div
                             key={`${day}-${entry.id}`}
                             className={cn(
-                              "flex items-start justify-between gap-3 rounded-lg border border-line bg-canvas/40 px-3.5 py-2.5",
+                              "flex items-start justify-between gap-3 rounded-lg border border-l-4 border-line bg-canvas/40 px-3.5 py-2.5",
+                              getCourseStripeClass(
+                                entry.course_code ?? entry.subject,
+                              ),
                               entry.is_lab ? "min-h-[76px]" : "",
                             )}
                           >

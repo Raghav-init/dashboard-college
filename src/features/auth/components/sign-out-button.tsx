@@ -14,14 +14,18 @@ export function SignOutButton() {
       variant="outline"
       size="sm"
       disabled={isPending}
+      aria-label={isPending ? "Signing out…" : "Sign out"}
+      className="h-9 px-2.5 sm:px-3"
       onClick={() => {
         startTransition(async () => {
           await signOutAction();
         });
       }}
     >
-      <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-      <span>{isPending ? "Signing out…" : "Sign out"}</span>
+      <LogOut className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+      <span className="hidden sm:inline">
+        {isPending ? "Signing out…" : "Sign out"}
+      </span>
     </Button>
   );
 }

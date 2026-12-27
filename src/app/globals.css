@@ -27,18 +27,18 @@
 
 :root {
   color-scheme: light;
-  --theme-canvas: #f7f8fa;
+  --theme-canvas: #f5f7fa;
   --theme-surface: #ffffff;
-  --theme-surface-muted: #eef1f5;
-  --theme-ink: #17202a;
-  --theme-ink-muted: #5a6675;
-  --theme-line: #d9dfe7;
-  --theme-line-strong: #c2cbd6;
-  --theme-accent: #25548f;
-  --theme-accent-hover: #1d4373;
-  --theme-accent-solid: #25548f;
-  --theme-accent-solid-hover: #1d4373;
-  --theme-accent-soft: #ebf1f8;
+  --theme-surface-muted: #edf1f6;
+  --theme-ink: #141d26;
+  --theme-ink-muted: #556272;
+  --theme-line: #d8dfe8;
+  --theme-line-strong: #c0cbd8;
+  --theme-accent: #22508a;
+  --theme-accent-hover: #1a3f6e;
+  --theme-accent-solid: #22508a;
+  --theme-accent-solid-hover: #1a3f6e;
+  --theme-accent-soft: #e8eff8;
   --theme-ok: #15803d;
   --theme-ok-soft: #ecfdf3;
   --theme-warning: #b45309;
@@ -49,18 +49,18 @@
 
 .dark {
   color-scheme: dark;
-  --theme-canvas: #0d131c;
-  --theme-surface: #131b26;
-  --theme-surface-muted: #1c2736;
-  --theme-ink: #e8eef6;
-  --theme-ink-muted: #9aa7b8;
-  --theme-line: #273446;
-  --theme-line-strong: #3a4a61;
-  --theme-accent: #73aaf7;
+  --theme-canvas: #0c1118;
+  --theme-surface: #121923;
+  --theme-surface-muted: #182230;
+  --theme-ink: #e9eef5;
+  --theme-ink-muted: #98a6b8;
+  --theme-line: #263345;
+  --theme-line-strong: #394960;
+  --theme-accent: #74abf8;
   --theme-accent-hover: #96c0fa;
   --theme-accent-solid: #255db0;
   --theme-accent-solid-hover: #1f4f96;
-  --theme-accent-soft: #1a2d47;
+  --theme-accent-soft: #192c46;
   --theme-ok: #4ade80;
   --theme-ok-soft: #12291c;
   --theme-warning: #fbbf24;
@@ -76,11 +76,24 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
   }
 
   * {
     border-color: var(--color-line);
+  }
+
+  select,
+  option {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -93,4 +106,17 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }

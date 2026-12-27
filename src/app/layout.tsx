@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s | College Dashboard",
   },
   description:
-    "Private college dashboard for timetable, syllabus, emails, to-do, exams, and GitHub activity.",
+    "Open-source college dashboard for timetable, syllabus, emails, deadlines, to-do, exams, and GitHub activity.",
   appleWebApp: {
     capable: true,
     title: "College Dashboard",
@@ -24,11 +24,12 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#25548F" },
-    { media: "(prefers-color-scheme: dark)", color: "#131b26" },
+    { media: "(prefers-color-scheme: light)", color: "#22508a" },
+    { media: "(prefers-color-scheme: dark)", color: "#121923" },
   ],
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 const themeInitScript = `
@@ -36,8 +37,13 @@ const themeInitScript = `
   try {
     var stored = localStorage.getItem("cd-theme");
     var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    if (stored === "dark" || (!stored && prefersDark)) {
+    var isDark = stored === "dark" || (!stored && prefersDark);
+    if (isDark) {
       document.documentElement.classList.add("dark");
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute("content", isDark ? "#121923" : "#22508a");
     }
   } catch (e) {}
 })();
@@ -57,7 +63,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen bg-canvas text-ink antialiased">
+      <body className="min-h-dvh bg-canvas text-ink antialiased">
         {children}
       </body>
     </html>
