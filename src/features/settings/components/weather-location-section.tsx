@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
-import { CloudSun } from "lucide-react";
+import { useActionState, useState } from "react";
+import { CloudSun, MapPin, Search } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -16,6 +17,7 @@ import {
   type ActionResult,
 } from "@/features/settings/actions";
 import type { UserSettingsData } from "@/features/settings/types";
+import type { CitySearchResult } from "@/features/weather/types";
 
 interface WeatherLocationSectionProps {
   settings: UserSettingsData;
@@ -31,6 +33,74 @@ export function WeatherLocationSection({
     initialResult,
   );
 
+  const [label, setLabel] = useState(settings.weather_location_label ?? "");
+  const [latitude, setLatitude] = useState(
+    settings.weather_latitude !== null ? String(settings.weather_latitude) : "",
+  );
+  const [longitude, setLongitude] = useState(
+    settings.weather_longitude !== null ? String(settings.weather_longitude) : "",
+  );
+  const [timezone, setTimezone] = useState(settings.timezone ?? "");
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<CitySearchResult[]>([]);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
+
+  const detectBrowserTimezone = () => {
+    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (detected) {
+      setTimezone(detected);
+    }
+  };
+
+  const handleCitySearch = async () => {
+    const query = searchQuery.trim();
+    if (query.length < 2) {
+      setSearchError("Type at least 2 letters of your city name.");
+      return;
+    }
+
+    setIsSearching(true);
+    setSearchError(null);
+    setSearchResults([]);
+
+    try {
+      const response = await fetch(
+        `/api/weather/search?q=${encodeURIComponent(query)}`,
+      );
+      const data = (await response.json()) as {
+        results?: CitySearchResult[];
+        error?: string;
+      };
+      if (!response.ok) {
+        setSearchError(data.error ?? "City search failed.");
+        return;
+      }
+      const items = data.results ?? [];
+      setSearchResults(items);
+      if (items.length === 0) {
+        setSearchError("No matching cities found. Try another spelling.");
+      }
+    } catch {
+      setSearchError("Could not search cities right now.");
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const applyCity = (city: CitySearchResult) => {
+    setLabel(city.label);
+    setLatitude(String(city.latitude));
+    setLongitude(String(city.longitude));
+    if (city.timezone) {
+      setTimezone(city.timezone);
+    }
+    setSearchResults([]);
+    setSearchQuery("");
+    setSearchError(null);
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -38,25 +108,120 @@ export function WeatherLocationSection({
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
             <CloudSun className="h-4 w-4" aria-hidden="true" />
           </span>
-          <CardTitle>Weather location</CardTitle>
+          <CardTitle>Weather location &amp; timezone</CardTitle>
         </div>
         <CardDescription>
-          Saved per user for the Open-Meteo weather and rain warning card
-          (Stage 2). Leave blank if you prefer not to set a location yet.
+          Saved per user for live Open-Meteo weather, the home page clock, and
+          current/next class detection. Search your city or enter values
+          manually.
         </CardDescription>
       </CardHeader>
 
-      <CardContent>
-        <form action={formAction} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="weather-label">Location name</Label>
+      <CardContent className="space-y-5">
+        <div className="space-y-2 rounded-lg border border-line bg-canvas/50 p-3.5">
+          <Label htmlFor="city-search">Search your city</Label>
+          <div className="flex flex-col gap-2 sm:flex-row">
             <Input
-              id="weather-label"
-              name="label"
-              placeholder="e.g. Campus city"
-              defaultValue={settings.weather_location_label ?? ""}
-              disabled={isPending}
+              id="city-search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  void handleCitySearch();
+                }
+              }}
+              placeholder="Type your city name…"
+              autoComplete="off"
+              disabled={isSearching || isPending}
             />
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSearching || isPending}
+              onClick={() => void handleCitySearch()}
+              className="shrink-0"
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isSearching ? "Searching…" : "Search"}</span>
+            </Button>
+          </div>
+
+          {searchError ? (
+            <p role="alert" aria-live="polite" className="text-xs text-danger">
+              {searchError}
+            </p>
+          ) : null}
+
+          {searchResults.length > 0 ? (
+            <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+              {searchResults.map((city) => (
+                <li key={city.id}>
+                  <button
+                    type="button"
+                    onClick={() => applyCity(city)}
+                    className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent-soft/60 focus-visible:bg-accent-soft focus-visible:outline-none"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <MapPin
+                        className="h-3.5 w-3.5 shrink-0 text-accent"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate font-medium text-ink">
+                        {city.label}
+                      </span>
+                    </span>
+                    {city.timezone ? (
+                      <span
+                        translate="no"
+                        className="shrink-0 text-xs text-ink-muted"
+                      >
+                        {city.timezone}
+                      </span>
+                    ) : null}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+
+        <form action={formAction} className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="weather-label">Location name</Label>
+              <Input
+                id="weather-label"
+                name="label"
+                placeholder="City or campus name…"
+                value={label}
+                onChange={(event) => setLabel(event.target.value)}
+                disabled={isPending}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="weather-timezone">Timezone</Label>
+                <button
+                  type="button"
+                  onClick={detectBrowserTimezone}
+                  className="text-xs font-medium text-accent hover:text-accent-hover"
+                >
+                  Use device timezone
+                </button>
+              </div>
+              <Input
+                id="weather-timezone"
+                name="timezone"
+                placeholder="e.g. Asia/Kolkata…"
+                spellCheck={false}
+                autoCapitalize="none"
+                value={timezone}
+                onChange={(event) => setTimezone(event.target.value)}
+                disabled={isPending}
+              />
+            </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -67,12 +232,9 @@ export function WeatherLocationSection({
                 name="latitude"
                 type="number"
                 step="any"
-                placeholder="e.g. 28.6139"
-                defaultValue={
-                  settings.weather_latitude !== null
-                    ? String(settings.weather_latitude)
-                    : ""
-                }
+                placeholder="Filled by city search…"
+                value={latitude}
+                onChange={(event) => setLatitude(event.target.value)}
                 disabled={isPending}
               />
             </div>
@@ -84,21 +246,18 @@ export function WeatherLocationSection({
                 name="longitude"
                 type="number"
                 step="any"
-                placeholder="e.g. 77.2090"
-                defaultValue={
-                  settings.weather_longitude !== null
-                    ? String(settings.weather_longitude)
-                    : ""
-                }
+                placeholder="Filled by city search…"
+                value={longitude}
+                onChange={(event) => setLongitude(event.target.value)}
                 disabled={isPending}
               />
             </div>
           </div>
 
           {state.error ? (
-            <p role="alert" aria-live="polite" className="text-xs text-danger">
-              {state.error}
-            </p>
+            <Alert variant="error">
+              <p aria-live="polite">{state.error}</p>
+            </Alert>
           ) : null}
           {state.ok && state.message ? (
             <p role="status" aria-live="polite" className="text-xs text-ok">
@@ -106,9 +265,25 @@ export function WeatherLocationSection({
             </p>
           ) : null}
 
-          <Button type="submit" disabled={isPending}>
-            {isPending ? "Saving…" : "Save location"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" disabled={isPending}>
+              {isPending ? "Saving…" : "Save location & timezone"}
+            </Button>
+            {label || latitude || longitude ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isPending}
+                onClick={() => {
+                  setLabel("");
+                  setLatitude("");
+                  setLongitude("");
+                }}
+              >
+                Clear location
+              </Button>
+            ) : null}
+          </div>
         </form>
       </CardContent>
     </Card>

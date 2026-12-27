@@ -22,19 +22,21 @@ export const loadActiveAlerts = cache(async (): Promise<AlertsLoadResult> => {
     .limit(20);
 
   if (error) {
-    const isMissingTable =
-      error.code === "42P01" ||
-      error.code === "PGRST205" ||
-      error.message.toLowerCase().includes("app_alerts");
+    const isPermissionDenied = error.code === "42501";
+    const isMissingTable = error.code === "42P01" || error.code === "PGRST205";
 
     return {
       status: "error",
-      title: isMissingTable
-        ? "Alerts table is missing"
-        : "Could not load alerts",
-      message: isMissingTable
-        ? "Run supabase/migrations/0001_stage1_alerts.sql in your Supabase SQL Editor, then refresh this page."
-        : "The database query for active alerts failed. Check your Supabase connection and try refreshing.",
+      title: isPermissionDenied
+        ? "Database permission denied"
+        : isMissingTable
+          ? "Alerts table is missing"
+          : "Could not load alerts",
+      message: isPermissionDenied
+        ? "Run supabase/migrations/0004_grant_table_privileges.sql in your Supabase SQL Editor, then refresh this page."
+        : isMissingTable
+          ? "Run supabase/migrations/0001_stage1_alerts.sql in your Supabase SQL Editor, then refresh this page."
+          : "The database query for active alerts failed. Check your Supabase connection and try refreshing.",
     };
   }
 

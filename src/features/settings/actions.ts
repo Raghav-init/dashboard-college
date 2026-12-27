@@ -231,6 +231,7 @@ export async function saveWeatherSettingsAction(
     label: String(formData.get("label") ?? ""),
     latitude: String(formData.get("latitude") ?? ""),
     longitude: String(formData.get("longitude") ?? ""),
+    timezone: String(formData.get("timezone") ?? ""),
   });
 
   if (!parsed.success) {
@@ -260,6 +261,7 @@ export async function saveWeatherSettingsAction(
       weather_location_label: parsed.data.label,
       weather_latitude: parsed.data.latitude,
       weather_longitude: parsed.data.longitude,
+      timezone: parsed.data.timezone,
       updated_at: new Date().toISOString(),
     },
     { onConflict: "user_id" },
@@ -269,12 +271,14 @@ export async function saveWeatherSettingsAction(
     return {
       ok: false,
       error:
-        "Could not save your weather location. Confirm migration 0002_stage1_multiuser_settings.sql has been run.",
+        "Could not save your location and timezone. Confirm migrations 0002 and 0003 have been run.",
     };
   }
 
   revalidatePath("/settings");
-  return { ok: true, message: "Weather location saved." };
+  revalidatePath("/timetable");
+  revalidatePath("/");
+  return { ok: true, message: "Location and timezone saved." };
 }
 
 export async function deleteAccountAction(

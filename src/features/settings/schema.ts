@@ -31,6 +31,23 @@ export const weatherSettingsSchema = z
       .transform((value) => (value === "" ? null : value)),
     latitude: optionalCoord(-90, 90, "Latitude"),
     longitude: optionalCoord(-180, 180, "Longitude"),
+    timezone: z
+      .string()
+      .optional()
+      .default("")
+      .transform((value) => {
+        const trimmed = value.trim();
+        return trimmed === "" ? null : trimmed;
+      })
+      .refine((value) => {
+        if (value === null) return true;
+        try {
+          new Intl.DateTimeFormat("en-US", { timeZone: value }).format(new Date());
+          return true;
+        } catch {
+          return false;
+        }
+      }, "Enter a valid IANA timezone (for example Asia/Kolkata or Europe/London)."),
   })
   .refine(
     (data) => (data.latitude === null) === (data.longitude === null),

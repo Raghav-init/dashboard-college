@@ -18,6 +18,7 @@ export interface UserSettingsData {
   weather_location_label: string | null;
   weather_latitude: number | null;
   weather_longitude: number | null;
+  timezone: string | null;
   updated_at: string | null;
 }
 

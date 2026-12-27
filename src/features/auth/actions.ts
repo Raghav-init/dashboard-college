@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getAppUrl, getMissingSupabaseEnvNames } from "@/lib/env";
+import { getMissingSupabaseEnvNames, resolveRequestOrigin } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export interface GoogleSignInState {
@@ -22,8 +22,7 @@ export async function signInWithGoogleAction(
   }
 
   const headerStore = await headers();
-  const originHeader = headerStore.get("origin");
-  const baseUrl = getAppUrl(originHeader ?? undefined);
+  const baseUrl = resolveRequestOrigin(headerStore);
 
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",

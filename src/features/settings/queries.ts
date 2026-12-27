@@ -12,6 +12,7 @@ const EMPTY_SETTINGS: UserSettingsData = {
   weather_location_label: null,
   weather_latitude: null,
   weather_longitude: null,
+  timezone: null,
   updated_at: null,
 };
 
@@ -51,7 +52,7 @@ export const loadSettingsData = cache(
       supabase
         .from("user_settings")
         .select(
-          "weather_location_label, weather_latitude, weather_longitude, updated_at",
+          "weather_location_label, weather_latitude, weather_longitude, timezone, updated_at",
         )
         .maybeSingle(),
     ]);
@@ -60,21 +61,22 @@ export const loadSettingsData = cache(
       keysResult.error ?? tokenResult.error ?? settingsResult.error;
 
     if (firstError) {
+      const isPermissionDenied = firstError.code === "42501";
       const isMissingTable =
-        firstError.code === "42P01" ||
-        firstError.code === "PGRST205" ||
-        firstError.message.toLowerCase().includes("user_api_keys") ||
-        firstError.message.toLowerCase().includes("user_sync_tokens") ||
-        firstError.message.toLowerCase().includes("user_settings");
+        firstError.code === "42P01" || firstError.code === "PGRST205";
 
       return {
         status: "error",
-        errorTitle: isMissingTable
-          ? "Settings tables are missing"
-          : "Could not load settings",
-        errorMessage: isMissingTable
-          ? "Run supabase/migrations/0002_stage1_multiuser_settings.sql in your Supabase SQL Editor, then refresh this page."
-          : "The database query for your settings failed. Check your Supabase connection and try again.",
+        errorTitle: isPermissionDenied
+          ? "Database permission denied"
+          : isMissingTable
+            ? "Settings tables are missing"
+            : "Could not load settings",
+        errorMessage: isPermissionDenied
+          ? "Run supabase/migrations/0004_grant_table_privileges.sql in your Supabase SQL Editor, then refresh this page."
+          : isMissingTable
+            ? "Run supabase/migrations/0002_stage1_multiuser_settings.sql in your Supabase SQL Editor, then refresh this page."
+            : "The database query for your settings failed. Check your Supabase connection and try again.",
         apiKeys: [],
         activeSyncToken: null,
         settings: EMPTY_SETTINGS,

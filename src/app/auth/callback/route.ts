@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getAppUrl } from "@/lib/env";
+import { resolveRequestOrigin } from "@/lib/env";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
   const safeNext =
     nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/";
 
-  const baseUrl = getAppUrl(origin);
+  const baseUrl = resolveRequestOrigin(request.headers, origin);
 
   if (!code) {
     return NextResponse.redirect(`${baseUrl}/login?error=oauth`);

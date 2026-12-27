@@ -93,3 +93,56 @@ export function getAppUrl(fallbackOrigin?: string): string {
 
   return "http://localhost:3000";
 }
+
+interface HeaderLike {
+  get(name: string): string | null;
+}
+
+/**
+ * Resolves the active request origin safely so Google OAuth always redirects
+ * back to the domain the user actually visited (Render -> Render, localhost -> localhost),
+ * even if NEXT_PUBLIC_APP_URL was accidentally left pointing at localhost.
+ */
+export function resolveRequestOrigin(
+  headerStore: HeaderLike,
+  fallbackUrl?: string,
+): string {
+  const originHeader = headerStore.get("origin")?.trim();
+  if (originHeader) {
+    try {
+      const parsed = new URL(originHeader);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.origin;
+      }
+    } catch {
+      // Ignore malformed Origin header.
+    }
+  }
+
+  const forwardedHost = headerStore
+    .get("x-forwarded-host")
+    ?.split(",")[0]
+    ?.trim();
+  const host = forwardedHost || headerStore.get("host")?.trim();
+
+  if (host && /^[a-zA-Z0-9.-]+(:\d+)?$/.test(host)) {
+    const isLocalHost =
+      host.startsWith("localhost") ||
+      host.startsWith("127.0.0.1") ||
+      host.startsWith("[::1]");
+    const forwardedProto = headerStore
+      .get("x-forwarded-proto")
+      ?.split(",")[0]
+      ?.trim();
+    const proto =
+      forwardedProto === "http" || forwardedProto === "https"
+        ? forwardedProto
+        : isLocalHost
+          ? "http"
+          : "https";
+
+    return `${proto}://${host}`;
+  }
+
+  return getAppUrl(fallbackUrl);
+}

@@ -17,6 +17,7 @@ import {
   getMissingSupabaseEnvNames,
   getPublicSupabaseEnv,
   parseEncryptionKey,
+  resolveRequestOrigin,
 } from "../src/lib/env.ts";
 import {
   generateSyncToken,
@@ -65,6 +66,35 @@ describe("env helpers", () => {
       assert.equal(getAppUrl(), "http://localhost:3000");
     } finally {
       if (prev !== undefined) process.env.NEXT_PUBLIC_APP_URL = prev;
+    }
+  });
+
+  it("prefers actual request headers over a stale localhost app URL", () => {
+    const prev = process.env.NEXT_PUBLIC_APP_URL;
+    process.env.NEXT_PUBLIC_APP_URL = "http://localhost:3000";
+    try {
+      const renderHeaders = new Headers({
+        "x-forwarded-host": "my-app.onrender.com",
+        "x-forwarded-proto": "https",
+      });
+      assert.equal(
+        resolveRequestOrigin(renderHeaders, "http://localhost:10000"),
+        "https://my-app.onrender.com",
+      );
+
+      const localHeaders = new Headers({
+        origin: "http://localhost:3000",
+      });
+      assert.equal(
+        resolveRequestOrigin(localHeaders),
+        "http://localhost:3000",
+      );
+    } finally {
+      if (prev !== undefined) {
+        process.env.NEXT_PUBLIC_APP_URL = prev;
+      } else {
+        delete process.env.NEXT_PUBLIC_APP_URL;
+      }
     }
   });
 });
@@ -145,8 +175,18 @@ describe("settings validation", () => {
         label: "Campus",
         latitude: "28.6139",
         longitude: "77.209",
+        timezone: "Asia/Kolkata",
       }).success,
       true,
+    );
+    assert.equal(
+      weatherSettingsSchema.safeParse({
+        label: "Campus",
+        latitude: "28.6139",
+        longitude: "77.209",
+        timezone: "Not/A_Timezone",
+      }).success,
+      false,
     );
     assert.equal(
       weatherSettingsSchema.safeParse({

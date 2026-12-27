@@ -43,7 +43,12 @@ npm install
 2. In **Authentication → Sign In / Providers**, make sure **"Allow new users to sign up"** is **ON**.
 3. Open **SQL Editor → New query** and run every file in `supabase/migrations/` in numeric order:
    - `0001_stage1_alerts.sql`
-   - `0002_stage1_multiuser_settings.sql` *(added in multi-user Stage 1 update)*
+   - `0002_stage1_multiuser_settings.sql`
+   - `0003_stage2_timetable.sql`
+   - `0004_grant_table_privileges.sql`
+   - `0005_saturday_follow_day.sql`
+   - `0006_stage3_syllabus.sql`
+   - `0007_stage4_mails.sql`
 4. Collect from **Project Settings → API**:
    - Project URL (`NEXT_PUBLIC_SUPABASE_URL`)
    - anon / publishable key (`NEXT_PUBLIC_SUPABASE_ANON_KEY`)
