@@ -85,7 +85,7 @@ export function WeatherCardClient({
   }, [fetchFromBrowser, initialResult.status, location]);
 
   return (
-    <div className="flex h-full flex-col justify-center space-y-1.5 p-4 sm:p-5">
+    <div className="flex h-full min-w-0 flex-col justify-center space-y-1.5 p-4 sm:p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-ink-muted">Weather</p>
         {result.status === "ok" && result.weather.rainWarning ? (

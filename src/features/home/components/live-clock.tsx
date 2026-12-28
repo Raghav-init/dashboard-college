@@ -53,11 +53,14 @@ export function LiveClock({ timezone, locationLabel }: LiveClockProps) {
 
   if (!now) {
     return (
-      <div className="text-left sm:text-right" aria-live="off">
-        <p className="text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
+      <div
+        className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 rounded-xl border border-line bg-surface px-3.5 py-2.5 sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-right"
+        aria-live="off"
+      >
+        <p className="text-lg font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
           --:--:--
         </p>
-        <p className="text-xs text-ink-muted">
+        <p className="min-w-0 truncate text-xs text-ink-muted">
           {cleanCity ? cleanCity : "Loading local time…"}
         </p>
       </div>
@@ -67,14 +70,14 @@ export function LiveClock({ timezone, locationLabel }: LiveClockProps) {
   const formatted = safeFormatTime(now, timezone);
 
   return (
-    <div className="text-left sm:text-right">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 rounded-xl border border-line bg-surface px-3.5 py-2.5 sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-right">
       <p
         translate="no"
-        className="text-xl font-semibold tracking-tight text-ink tabular-nums sm:text-2xl"
+        className="shrink-0 text-lg font-semibold tracking-tight text-ink tabular-nums sm:text-2xl"
       >
         {formatted.time}
       </p>
-      <p className="text-xs text-ink-muted">
+      <p className="min-w-0 text-xs text-ink-muted sm:truncate">
         {formatted.date}
         {cleanCity ? (
           <>

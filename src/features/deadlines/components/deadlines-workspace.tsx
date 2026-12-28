@@ -364,11 +364,11 @@ export function DeadlinesWorkspace({
                   No upcoming mail deadlines right now.
                 </p>
               ) : (
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {data.mailGroups.map((group) => (
                     <div
                       key={group.category}
-                      className="flex flex-col rounded-xl border border-line bg-canvas/50 p-4"
+                      className="flex min-w-0 flex-col rounded-xl border border-line bg-canvas/50 p-4"
                     >
                       <div className="mb-3 flex items-center justify-between gap-2 border-b border-line pb-2">
                         <h3 className="text-sm font-semibold text-ink">

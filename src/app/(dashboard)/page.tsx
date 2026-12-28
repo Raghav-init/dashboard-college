@@ -26,7 +26,7 @@ async function DeadlinesSlot({ timezone }: { timezone: string | null }) {
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
     return (
-      <div className="space-y-1.5 p-4 sm:p-5">
+      <div className="min-w-0 space-y-1.5 p-4 sm:p-5">
         <p className="text-xs font-medium text-ink-muted">Upcoming deadlines</p>
         <p className="text-base font-semibold text-ink">Unavailable</p>
       </div>
@@ -82,11 +82,13 @@ async function DeadlinesSlot({ timezone }: { timezone: string | null }) {
   return (
     <Link
       href="/deadlines"
-      className="group flex h-full flex-col justify-center space-y-2 p-4 transition-colors hover:bg-surface-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:p-5"
+      className="group flex h-full w-full min-w-0 flex-col justify-center space-y-2 p-4 transition-colors hover:bg-surface-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:p-5"
     >
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-ink-muted">Upcoming deadlines</p>
-        <span className="inline-flex items-center gap-0.5 text-xs font-medium text-accent group-hover:text-accent-hover">
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <p className="truncate text-xs font-medium text-ink-muted">
+          Upcoming deadlines
+        </p>
+        <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-accent group-hover:text-accent-hover">
           <span>View all</span>
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         </span>
@@ -100,16 +102,16 @@ async function DeadlinesSlot({ timezone }: { timezone: string | null }) {
           </p>
         </>
       ) : (
-        <ul className="space-y-1.5">
+        <ul className="min-w-0 space-y-1.5">
           {items.map((item) => (
             <li
               key={item.id}
-              className="flex items-center justify-between gap-3 text-xs"
+              className="flex min-w-0 items-center justify-between gap-3 text-xs"
             >
-              <span className="min-w-0 truncate font-medium text-ink">
+              <span className="min-w-0 flex-1 truncate font-medium text-ink">
                 {item.title}
               </span>
-              <span className="shrink-0 text-ink-muted tabular-nums">
+              <span className="shrink-0 whitespace-nowrap text-ink-muted tabular-nums">
                 {item.daysLeft === 0
                   ? "Today"
                   : item.daysLeft < 0
@@ -181,17 +183,17 @@ export default async function HomePage() {
           Right now
         </h2>
         <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-xs dark:shadow-none">
-          <div className="grid divide-y divide-line md:grid-cols-12 md:divide-x md:divide-y-0">
+          <div className="grid grid-cols-1 divide-y divide-line md:grid-cols-12 md:divide-x md:divide-y-0">
             {/* Primary focal block: Current / next class */}
             <Link
               href="/timetable"
-              className={`group flex flex-col justify-center space-y-2 p-4 transition-colors hover:bg-surface-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:p-5 md:col-span-5 ${activeClassStripe ? `border-l-4 ${activeClassStripe}` : ""}`}
+              className={`group flex min-w-0 flex-col justify-center space-y-2 p-4 transition-colors hover:bg-surface-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:p-5 md:col-span-5 ${activeClassStripe ? `border-l-4 ${activeClassStripe}` : ""}`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-medium text-ink-muted">
+              <div className="flex min-w-0 items-center justify-between gap-2">
+                <p className="truncate text-xs font-medium text-ink-muted">
                   Current &amp; next class
                 </p>
-                <span className="inline-flex items-center gap-0.5 text-xs font-medium text-accent group-hover:text-accent-hover">
+                <span className="inline-flex shrink-0 items-center gap-0.5 text-xs font-medium text-accent group-hover:text-accent-hover">
                   <span>Schedule</span>
                   <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
@@ -283,13 +285,13 @@ export default async function HomePage() {
               )}
             </Link>
 
-            <div className="md:col-span-3">
+            <div className="min-w-0 md:col-span-3">
               <Suspense fallback={<SlotSkeleton />}>
                 <WeatherSlot location={overview.weatherLocation} />
               </Suspense>
             </div>
 
-            <div className="md:col-span-4">
+            <div className="min-w-0 md:col-span-4">
               <Suspense fallback={<SlotSkeleton />}>
                 <DeadlinesSlot timezone={overview.timezone} />
               </Suspense>
@@ -310,7 +312,7 @@ export default async function HomePage() {
           aria-label="Dashboard sections"
           className="overflow-hidden rounded-2xl border border-line bg-surface"
         >
-          <ul className="grid divide-y divide-line sm:grid-cols-2 sm:divide-y-0">
+          <ul className="grid grid-cols-1 divide-y divide-line sm:grid-cols-2 sm:divide-y-0">
             {DASHBOARD_SECTIONS.map((section, idx) => {
               const Icon = section.icon;
               const isRightCol = idx % 2 === 1;
@@ -319,6 +321,7 @@ export default async function HomePage() {
                 <li
                   key={section.id}
                   className={[
+                    "min-w-0",
                     isRightCol ? "sm:border-l sm:border-line" : "",
                     isTopRows ? "sm:border-b sm:border-line" : "",
                   ].join(" ")}
