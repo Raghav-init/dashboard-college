@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { ExternalLink, Mail, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, Mail, Plus, Trash2, X } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,7 @@ export function TodoWorkspace({
   const [filter, setFilter] = useState<"upcoming" | "all" | "completed">(
     "upcoming",
   );
+  const [showAddForm, setShowAddForm] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [addState, addAction, isAdding] = useActionState(
@@ -91,18 +92,49 @@ export function TodoWorkspace({
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader className="pb-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
-              <Plus className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <CardTitle>Add a task</CardTitle>
+        <CardHeader className={showAddForm ? "pb-3" : "p-4 sm:p-5"}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                <Plus className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <CardTitle>Add a task</CardTitle>
+                {!showAddForm ? (
+                  <p className="text-xs text-ink-muted">
+                    Track personal tasks alongside deadlines from your emails.
+                  </p>
+                ) : null}
+              </div>
+            </div>
+            <Button
+              type="button"
+              variant={showAddForm ? "outline" : "default"}
+              size="sm"
+              aria-expanded={showAddForm}
+              onClick={() => setShowAddForm((prev) => !prev)}
+            >
+              {showAddForm ? (
+                <>
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Close</span>
+                </>
+              ) : (
+                <>
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>New task</span>
+                </>
+              )}
+            </Button>
           </div>
-          <CardDescription>
-            Track personal tasks alongside deadlines found in your emails.
-          </CardDescription>
+          {showAddForm ? (
+            <CardDescription>
+              Track personal tasks alongside deadlines found in your emails.
+            </CardDescription>
+          ) : null}
         </CardHeader>
 
+        {showAddForm ? (
         <CardContent>
           <form action={addAction} className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-12">
@@ -169,6 +201,7 @@ export function TodoWorkspace({
             </Button>
           </form>
         </CardContent>
+        ) : null}
       </Card>
 
       {actionError ? (

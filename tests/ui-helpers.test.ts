@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { calculateScopedExamProgress } from "../src/features/exams/logic.ts";
+import {
+  extractGmailAccountIndex,
+  getSafeGmailUrl,
+} from "../src/features/mails/privacy.ts";
 import {
   getClassProgress,
   getCourseStripeClass,
@@ -32,5 +37,59 @@ describe("UI helpers: course colors & live class progress", () => {
     assert.equal(after?.remainingMinutes, 0);
 
     assert.equal(getClassProgress("10:00", "09:00", 9 * 60 + 30), null);
+  });
+});
+
+describe("Gmail multi-account URL rewriting", () => {
+  it("extracts /u/N/ account index from user instructions and rewrites links safely", () => {
+    assert.equal(
+      extractGmailAccountIndex(
+        "My college mail is https://mail.google.com/mail/u/2/#inbox please use it",
+      ),
+      "2",
+    );
+    assert.equal(extractGmailAccountIndex("No link here"), null);
+
+    assert.equal(
+      getSafeGmailUrl("https://mail.google.com/mail/u/0/#all/abc123", "2"),
+      "https://mail.google.com/mail/u/2/#all/abc123",
+    );
+    assert.equal(
+      getSafeGmailUrl(
+        "https://mail.google.com/mail/?authuser=student%40college.edu#all/abc123",
+        "2",
+      ),
+      "https://mail.google.com/mail/?authuser=student%40college.edu#all/abc123",
+    );
+    assert.equal(getSafeGmailUrl("https://evil.example.com/u/0/", "2"), null);
+  });
+});
+
+describe("Exam chapter-scoped syllabus progress", () => {
+  it("computes progress strictly for selected chapters and falls back to full course", () => {
+    const course = {
+      id: "c1",
+      course_name: "Operating Systems",
+      course_code: "CS201",
+      completed: 6,
+      total: 12,
+      percent: 50,
+      chapters: [
+        { id: "ch1", title: "Unit 1", completed: 4, total: 4 },
+        { id: "ch2", title: "Unit 2", completed: 2, total: 4 },
+        { id: "ch3", title: "Unit 3", completed: 0, total: 4 },
+      ],
+    };
+
+    const scoped = calculateScopedExamProgress(course, ["ch1", "ch2"]);
+    assert.equal(scoped.isScoped, true);
+    assert.equal(scoped.completed, 6);
+    assert.equal(scoped.total, 8);
+    assert.equal(scoped.percent, 75);
+    assert.deepEqual(scoped.coveredTitles, ["Unit 1", "Unit 2"]);
+
+    const full = calculateScopedExamProgress(course, []);
+    assert.equal(full.isScoped, false);
+    assert.equal(full.percent, 50);
   });
 });

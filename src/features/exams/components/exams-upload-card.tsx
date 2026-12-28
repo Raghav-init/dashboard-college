@@ -35,6 +35,7 @@ const EMPTY_EXAM: ExamInput = {
   exam_time: null,
   room: null,
   syllabus_course_id: null,
+  covered_chapter_ids: [],
 };
 
 function formatBytes(bytes: number): string {
@@ -49,6 +50,7 @@ export function ExamsUploadCard({
   hasGroqKey,
 }: ExamsUploadCardProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [pastedText, setPastedText] = useState("");
   const [instructions, setInstructions] = useState("");
@@ -139,31 +141,66 @@ export function ExamsUploadCard({
     });
   };
 
+  const showPanel = isOpen || previewRows !== null;
+
   return (
     <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
+      <CardHeader className={showPanel ? "pb-3" : "p-4 sm:p-5"}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
               <Upload className="h-4 w-4" aria-hidden="true" />
             </span>
-            <CardTitle>Upload exam schedule</CardTitle>
+            <div className="min-w-0">
+              <CardTitle>Upload exam datesheet</CardTitle>
+              {!showPanel ? (
+                <p className="text-xs text-ink-muted">
+                  Extract upcoming exam dates from PDF, images, or text.
+                </p>
+              ) : null}
+            </div>
           </div>
-          {hasGeminiKey ? (
-            <Badge variant="ok">Gemini ready</Badge>
-          ) : hasGroqKey ? (
-            <Badge variant="warning">Groq text-only</Badge>
-          ) : (
-            <Badge variant="neutral">No AI key saved</Badge>
-          )}
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {showPanel ? (
+              hasGeminiKey ? (
+                <Badge variant="ok">Gemini ready</Badge>
+              ) : hasGroqKey ? (
+                <Badge variant="warning">Groq text-only</Badge>
+              ) : (
+                <Badge variant="neutral">No AI key saved</Badge>
+              )
+            ) : null}
+            <Button
+              type="button"
+              variant={showPanel ? "outline" : "default"}
+              size="sm"
+              aria-expanded={showPanel}
+              onClick={() => setIsOpen((prev) => !prev)}
+            >
+              {showPanel ? (
+                <>
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Close</span>
+                </>
+              ) : (
+                <>
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Upload</span>
+                </>
+              )}
+            </Button>
+          </div>
         </div>
-        <CardDescription>
-          Upload up to {MAX_FILES} files (PDF, PNG, JPG, WebP, or TXT) or paste
-          your datesheet with optional instructions. Files are discarded right
-          after extraction.
-        </CardDescription>
+        {showPanel ? (
+          <CardDescription>
+            Upload up to {MAX_FILES} files (PDF, PNG, JPG, WebP, or TXT) or
+            paste your datesheet with optional instructions. Files are discarded
+            right after extraction.
+          </CardDescription>
+        ) : null}
       </CardHeader>
 
+      {showPanel ? (
       <CardContent className="space-y-4">
         {!hasGeminiKey && !hasGroqKey ? (
           <Alert variant="warning">
@@ -407,6 +444,7 @@ export function ExamsUploadCard({
           </div>
         ) : null}
       </CardContent>
+      ) : null}
     </Card>
   );
 }

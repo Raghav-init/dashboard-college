@@ -1,7 +1,11 @@
 /**
  * College Dashboard — Per-user Gmail Sync (Google Apps Script)
  *
- * Open-source template: each user installs this in their OWN Gmail account.
+ * Open-source template: each user installs this in the EXACT Gmail account
+ * whose emails they want to sync (usually your college Gmail account).
+ * Note: Your College Dashboard login can be any Google account — only this
+ * Apps Script must be created and run inside the target Gmail mailbox.
+ *
  * Set these two Script Properties (Project Settings -> Script properties):
  *   DASHBOARD_URL  = https://your-instance.onrender.com
  *   SYNC_TOKEN     = <personal token generated on /settings>
@@ -34,6 +38,18 @@ function isSensitiveClientSide_(subject, body) {
   );
 }
 
+function buildGmailUrl_(msgId, accountEmail) {
+  if (accountEmail) {
+    return (
+      "https://mail.google.com/mail/?authuser=" +
+      encodeURIComponent(accountEmail) +
+      "#all/" +
+      msgId
+    );
+  }
+  return "https://mail.google.com/mail/u/0/#all/" + msgId;
+}
+
 function syncNewEmails() {
   const props = PropertiesService.getScriptProperties();
   const dashboardUrl = (props.getProperty("DASHBOARD_URL") || "").replace(/\/+$/, "");
@@ -44,6 +60,13 @@ function syncNewEmails() {
       "Set DASHBOARD_URL and SYNC_TOKEN in Project Settings -> Script properties."
     );
   }
+
+  // Used only for ?authuser=<email> so Gmail links open this exact mailbox on every device.
+  const accountEmail = (
+    Session.getActiveUser().getEmail() ||
+    Session.getEffectiveUser().getEmail() ||
+    ""
+  ).trim();
 
   const label = getOrCreateLabel_(SYNC_LABEL_NAME);
   const threads = GmailApp.search(SEARCH_QUERY, 0, MAX_MESSAGES_PER_RUN);
@@ -75,7 +98,7 @@ function syncNewEmails() {
       sender: (latest.getFrom() || "").slice(0, 280),
       body: plainBody,
       received_at: latest.getDate().toISOString(),
-      gmail_url: "https://mail.google.com/mail/u/0/#all/" + msgId,
+      gmail_url: buildGmailUrl_(msgId, accountEmail),
     });
     messageById[msgId] = thread;
   }

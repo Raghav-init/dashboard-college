@@ -54,6 +54,7 @@ export default async function ExamsPage() {
           userTimezone={data.userTimezone}
           hasGeminiKey={data.hasGeminiKey}
           hasGroqKey={data.hasGroqKey}
+          scopeMigrationMissing={data.scopeMigrationMissing}
         />
       )}
     </div>

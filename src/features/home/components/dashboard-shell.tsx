@@ -194,10 +194,11 @@ export function DashboardShell({
                 href="/"
                 className="inline-flex min-w-0 items-center gap-2 rounded-md font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:gap-2.5"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-solid text-white">
+                <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-solid text-white sm:flex">
                   <LayoutGrid className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <span className="truncate text-sm sm:text-base">
+                <span className="truncate text-sm sm:hidden">Dashboard</span>
+                <span className="hidden truncate text-base sm:inline">
                   College Dashboard
                 </span>
               </Link>

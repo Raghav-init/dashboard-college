@@ -82,8 +82,13 @@ export default function PrivacyPage() {
               </li>
               <li>
                 In later stages: timetable entries, syllabus checklists, synced
-                email metadata/content, to-do items, exam dates, and files you
-                choose to upload.
+                email metadata/content (including direct Gmail links with{" "}
+                <code translate="no" className="text-ink">
+                  ?authuser=
+                </code>{" "}
+                so links open the right mailbox when multiple Google accounts
+                are signed in), to-do items, exam dates, and files you choose
+                to upload.
               </li>
             </ul>
           </CardContent>

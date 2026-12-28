@@ -103,6 +103,27 @@ export function SyncTokenSection({ activeToken }: SyncTokenSectionProps) {
       </CardHeader>
 
       <CardContent className="space-y-4">
+        <Alert variant="info">
+          <p className="font-medium text-ink">
+            Which Gmail account should run Apps Script?
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+            You <strong className="text-ink">must</strong> create and run{" "}
+            <code translate="no" className="text-ink">
+              Code.gs
+            </code>{" "}
+            inside the exact Gmail account whose emails you want to sync
+            (usually your <strong className="text-ink">college Gmail</strong>).
+            Your dashboard login itself can be any Google account. The latest{" "}
+            <code translate="no" className="text-ink">
+              Code.gs
+            </code>{" "}
+            also adds <code translate="no" className="text-ink">?authuser=</code>{" "}
+            automatically so Gmail buttons open the right mailbox on every
+            phone and laptop.
+          </p>
+        </Alert>
+
         {error ? <Alert variant="error">{error}</Alert> : null}
 
         {revealedToken ? (

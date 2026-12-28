@@ -10,7 +10,7 @@ import {
   sanitizeEmailText,
 } from "@/features/mails/privacy";
 import { incomingMailSyncSchema } from "@/features/mails/schema";
-import { sortEmailWithUserAi } from "@/lib/ai/sort-email";
+import { sortEmailsBatchWithUserAi } from "@/lib/ai/sort-email";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { hashSyncToken, verifySyncTokenHash } from "@/lib/tokens";
 
@@ -121,9 +121,14 @@ export async function POST(request: NextRequest) {
   let waitingCount = 0;
   let deferredCount = 0;
   let skippedSensitiveCount = 0;
-  let processedAiCount = 0;
   let hitRateLimit = false;
   let lastAiErrorCode: "missing_key" | "rate_limit" | "failed" | null = null;
+  const toProcess: Array<{
+    incoming: (typeof parsed.data.emails)[number];
+    sanitizedBody: string;
+    receivedAt: string;
+    safeUrl: string | null;
+  }> = [];
 
   for (const incoming of parsed.data.emails) {
     // Hard privacy rule: always skip OTP/password emails before AI or storage
@@ -146,99 +151,114 @@ export async function POST(request: NextRequest) {
       continue;
     }
 
-    // Stop before timeouts or rate-limit storms; leave remaining mails UNACKNOWLEDGED so Apps Script retries them later
     if (
-      hitRateLimit ||
-      processedAiCount >= MAX_MAIL_SYNC_PROCESS_PER_CALL ||
+      toProcess.length >= MAX_MAIL_SYNC_PROCESS_PER_CALL ||
       Date.now() - startedAt >= SYNC_TIME_BUDGET_MS
     ) {
       deferredCount += 1;
       continue;
     }
 
-    const sanitizedBody = sanitizeEmailText(incoming.body);
-    const receivedAt = incoming.received_at ?? nowIso;
-    const safeUrl = getSafeGmailUrl(incoming.gmail_url);
+    toProcess.push({
+      incoming,
+      sanitizedBody: sanitizeEmailText(incoming.body),
+      receivedAt: incoming.received_at ?? nowIso,
+      safeUrl: getSafeGmailUrl(incoming.gmail_url),
+    });
+  }
 
-    processedAiCount += 1;
-    const sortResult = await sortEmailWithUserAi({
+  // Sort ALL new emails in ONE single AI batch request (cuts API calls up to 8x!)
+  if (toProcess.length > 0) {
+    const batchResult = await sortEmailsBatchWithUserAi({
       userId,
-      subject: incoming.subject,
-      sender: incoming.sender,
-      sanitizedBody,
-      receivedAt,
+      emails: toProcess.map((item) => ({
+        id: item.incoming.gmail_message_id,
+        subject: item.incoming.subject,
+        sender: item.incoming.sender,
+        sanitizedBody: item.sanitizedBody,
+        receivedAt: item.receivedAt,
+      })),
       courseCodes,
       userFilterPrompt,
       supabaseOverride: admin,
     });
 
-    if (sortResult.ok) {
-      const hiddenByRule = sortResult.result.ignore;
-      const { error: saveError } = await admin.from("emails").upsert(
-        {
-          user_id: userId,
-          gmail_message_id: incoming.gmail_message_id,
-          subject: incoming.subject,
-          sender: incoming.sender,
-          summary: sortResult.result.summary,
-          category: sortResult.result.category,
-          categories: sortResult.result.categories,
-          hackathon_track: sortResult.result.hackathon_track,
-          course_code: sortResult.result.course_code,
-          received_at: receivedAt,
-          event_date: sortResult.result.event_date,
-          deadline_date: sortResult.result.deadline_date,
-          gmail_url: safeUrl,
-          needs_review: hiddenByRule ? false : sortResult.result.needs_review,
-          status: "sorted",
-          is_hidden: hiddenByRule,
-          hidden_at: hiddenByRule ? nowIso : null,
-          hidden_reason: hiddenByRule ? "user_rule" : null,
-          // Discard sanitized body after sorting to keep the database small and fast
-          body_sanitized: null,
-          last_error: null,
-          updated_at: nowIso,
-        },
-        { onConflict: "user_id,gmail_message_id" },
-      );
-
-      if (!saveError) {
-        if (hiddenByRule) {
-          hiddenByRuleCount += 1;
-        } else {
-          sortedCount += 1;
+    if (batchResult.ok) {
+      for (const item of toProcess) {
+        const aiMail = batchResult.resultsById.get(
+          item.incoming.gmail_message_id,
+        );
+        if (!aiMail) {
+          // Unreturned item stays unacknowledged so Apps Script retries it next sync
+          deferredCount += 1;
+          continue;
         }
-        acknowledgedIds.push(incoming.gmail_message_id);
+
+        const hiddenByRule = aiMail.ignore;
+        const { error: saveError } = await admin.from("emails").upsert(
+          {
+            user_id: userId,
+            gmail_message_id: item.incoming.gmail_message_id,
+            subject: item.incoming.subject,
+            sender: item.incoming.sender,
+            summary: aiMail.summary,
+            category: aiMail.category,
+            categories: aiMail.categories,
+            hackathon_track: aiMail.hackathon_track,
+            course_code: aiMail.course_code,
+            received_at: item.receivedAt,
+            event_date: aiMail.event_date,
+            deadline_date: aiMail.deadline_date,
+            gmail_url: item.safeUrl,
+            needs_review: hiddenByRule ? false : aiMail.needs_review,
+            status: "sorted",
+            is_hidden: hiddenByRule,
+            hidden_at: hiddenByRule ? nowIso : null,
+            hidden_reason: hiddenByRule ? "user_rule" : null,
+            body_sanitized: null,
+            last_error: null,
+            updated_at: nowIso,
+          },
+          { onConflict: "user_id,gmail_message_id" },
+        );
+
+        if (!saveError) {
+          if (hiddenByRule) hiddenByRuleCount += 1;
+          else sortedCount += 1;
+          acknowledgedIds.push(item.incoming.gmail_message_id);
+        }
       }
-    } else if (sortResult.code === "rate_limit") {
-      // Leave rate-limited mails unacknowledged so Apps Script retries them later (never lost)
+    } else if (batchResult.code === "rate_limit") {
+      // Leave entire batch unacknowledged so Apps Script retries automatically later
       hitRateLimit = true;
       lastAiErrorCode = "rate_limit";
-      deferredCount += 1;
+      deferredCount += toProcess.length;
     } else {
-      lastAiErrorCode = sortResult.code;
-      const { error: waitError } = await admin.from("emails").upsert(
-        {
-          user_id: userId,
-          gmail_message_id: incoming.gmail_message_id,
-          subject: incoming.subject,
-          sender: incoming.sender,
-          category: "Other",
-          categories: ["Other"],
-          received_at: receivedAt,
-          gmail_url: safeUrl,
-          needs_review: true,
-          status: "waiting",
-          body_sanitized: sanitizedBody,
-          last_error: sortResult.error.slice(0, 280),
-          updated_at: nowIso,
-        },
-        { onConflict: "user_id,gmail_message_id" },
-      );
+      lastAiErrorCode = batchResult.code;
+      for (const item of toProcess) {
+        const { error: waitError } = await admin.from("emails").upsert(
+          {
+            user_id: userId,
+            gmail_message_id: item.incoming.gmail_message_id,
+            subject: item.incoming.subject,
+            sender: item.incoming.sender,
+            category: "Other",
+            categories: ["Other"],
+            received_at: item.receivedAt,
+            gmail_url: item.safeUrl,
+            needs_review: true,
+            status: "waiting",
+            body_sanitized: item.sanitizedBody,
+            last_error: batchResult.error.slice(0, 280),
+            updated_at: nowIso,
+          },
+          { onConflict: "user_id,gmail_message_id" },
+        );
 
-      if (!waitError) {
-        waitingCount += 1;
-        acknowledgedIds.push(incoming.gmail_message_id);
+        if (!waitError) {
+          waitingCount += 1;
+          acknowledgedIds.push(item.incoming.gmail_message_id);
+        }
       }
     }
   }

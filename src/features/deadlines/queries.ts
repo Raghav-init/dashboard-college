@@ -7,6 +7,10 @@ import {
 } from "@/features/deadlines/logic";
 import type { SegregatedDeadlinesData } from "@/features/deadlines/types";
 import { getDateStringInTimezone } from "@/features/mails/logic";
+import {
+  extractGmailAccountIndex,
+  getSafeGmailUrl,
+} from "@/features/mails/privacy";
 import { calculateProgress } from "@/features/syllabus/logic";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
@@ -32,7 +36,10 @@ export const loadSegregatedDeadlines = cache(
 
     const [settingsRes, todosRes, examsRes, coursesRes, chaptersRes, subtopicsRes, mailsRes] =
       await Promise.all([
-        supabase.from("user_settings").select("timezone").maybeSingle(),
+        supabase
+          .from("user_settings")
+          .select("timezone, mail_filter_prompt")
+          .maybeSingle(),
         supabase
           .from("todos")
           .select("id, title, notes, due_date, priority, is_completed")
@@ -64,6 +71,11 @@ export const loadSegregatedDeadlines = cache(
     const timezone = settingsRes.error
       ? null
       : ((settingsRes.data?.timezone as string | null | undefined) ?? null);
+    const gmailAccountIndex = settingsRes.error
+      ? null
+      : extractGmailAccountIndex(
+          settingsRes.data?.mail_filter_prompt as string | null | undefined,
+        );
     const todayStr = getDateStringInTimezone(new Date(), timezone);
 
     const isMissingError = (err: { code?: string } | null) =>
@@ -142,11 +154,17 @@ export const loadSegregatedDeadlines = cache(
       });
     }
 
+    // Rewrite Gmail links to the user's preferred Google account slot (/u/N/)
+    const normalizedMails = rawMails.map((mail) => ({
+      ...mail,
+      gmail_url: getSafeGmailUrl(mail.gmail_url, gmailAccountIndex),
+    }));
+
     const grouped = groupDeadlinesBySource({
       todayStr,
       todos: (todosRes.error ? [] : todosRes.data ?? []) as RawTodoForDeadlines[],
       exams: (examsRes.error ? [] : examsRes.data ?? []) as RawExamForDeadlines[],
-      mails: rawMails,
+      mails: normalizedMails,
       courseProgressMap,
     });
 

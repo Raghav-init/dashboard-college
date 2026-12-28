@@ -9,6 +9,10 @@ export const GEMINI_MODELS = [
 ] as const;
 
 export const GROQ_DEFAULT_MODEL = "llama-3.3-70b-versatile";
+export const GROQ_MODELS = [
+  GROQ_DEFAULT_MODEL,
+  "llama-3.1-8b-instant",
+] as const;
 
 export interface UploadedBinaryFile {
   name: string;
@@ -133,6 +137,7 @@ async function callGeminiModel(
 
 async function callGroq(
   apiKey: string,
+  model: string,
   prompt: string,
   textContent: string,
 ): Promise<
@@ -145,7 +150,7 @@ async function callGroq(
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: GROQ_DEFAULT_MODEL,
+      model,
       temperature: 0.1,
       response_format: { type: "json_object" },
       messages: [
@@ -261,7 +266,9 @@ export async function callUserAiForJson(
       }
       if (geminiResult.status === 429) {
         geminiHitRateLimit = true;
-        continue;
+        // Stop retrying other Gemini models immediately so we don't multiply quota burn (4x).
+        // Jump straight to Groq backup when available.
+        break;
       }
       if (geminiResult.status === 404 || geminiResult.status === 503) {
         continue;
@@ -270,54 +277,77 @@ export async function callUserAiForJson(
     }
   }
 
+  let groqHitRateLimit = false;
   if (groq && !hasBinaryFiles && request.textContent?.trim()) {
-    const groqResult = await callGroq(
-      groq,
-      request.prompt,
-      request.textContent.trim(),
-    );
-    if (groqResult.ok) {
-      try {
-        return {
-          ok: true,
-          parsedJson: parseJsonFromModelText(groqResult.text),
-          providerUsed: "groq",
-          modelUsed: GROQ_DEFAULT_MODEL,
-        };
-      } catch {
+    for (const model of GROQ_MODELS) {
+      const groqResult = await callGroq(
+        groq,
+        model,
+        request.prompt,
+        request.textContent.trim(),
+      );
+      if (groqResult.ok) {
+        try {
+          return {
+            ok: true,
+            parsedJson: parseJsonFromModelText(groqResult.text),
+            providerUsed: "groq",
+            modelUsed: model,
+          };
+        } catch {
+          return {
+            ok: false,
+            code: "failed",
+            error: "Could not parse JSON returned by Groq.",
+          };
+        }
+      }
+
+      if (groqResult.status === 429) {
+        groqHitRateLimit = true;
+        continue;
+      }
+      if (groqResult.status === 404 || groqResult.status === 503) {
+        lastError = groqResult.message;
+        continue;
+      }
+      if (groqResult.status === 401 || groqResult.status === 403) {
         return {
           ok: false,
           code: "failed",
-          error: "Could not parse JSON returned by Groq.",
+          error:
+            "Your Groq API key was rejected. Check or replace it in Settings.",
         };
       }
+      lastError = groqResult.message;
+      break;
     }
-
-    if (groqResult.status === 429) {
-      return {
-        ok: false,
-        code: "rate_limit",
-        error:
-          "Both your Gemini and Groq keys hit their rate limits. Try again later.",
-      };
-    }
-    if (groqResult.status === 401 || groqResult.status === 403) {
-      return {
-        ok: false,
-        code: "failed",
-        error: "Your Groq API key was rejected. Check or replace it in Settings.",
-      };
-    }
-    lastError = groqResult.message;
   }
 
+  if (groqHitRateLimit && geminiHitRateLimit) {
+    return {
+      ok: false,
+      code: "rate_limit",
+      error:
+        "Both your Gemini and Groq keys hit their rate limits. Unprocessed items will retry later.",
+    };
+  }
+  if (groqHitRateLimit && !gemini) {
+    return {
+      ok: false,
+      code: "rate_limit",
+      error: "Your Groq key hit its rate limit. Try again in a minute.",
+    };
+  }
   if (geminiHitRateLimit) {
     return {
       ok: false,
       code: "rate_limit",
       error: hasBinaryFiles
         ? "Your Gemini key hit its rate limit. Try again in a minute."
-        : "Your Gemini key hit its rate limit and no Groq backup key is saved.",
+        : groq
+          ? "Your Gemini key hit its rate limit and Groq backup could not complete right now."
+          : "Your Gemini key hit its rate limit and no Groq backup key is saved.",
     };
   }
 

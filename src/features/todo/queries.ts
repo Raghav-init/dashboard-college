@@ -4,6 +4,10 @@ import type {
   TodoItem,
   TodoPageData,
 } from "@/features/todo/types";
+import {
+  extractGmailAccountIndex,
+  getSafeGmailUrl,
+} from "@/features/mails/privacy";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export const loadTodoData = cache(async (): Promise<TodoPageData> => {
@@ -35,7 +39,10 @@ export const loadTodoData = cache(async (): Promise<TodoPageData> => {
       .eq("is_hidden", false)
       .order("deadline_date", { ascending: true })
       .limit(100),
-    supabase.from("user_settings").select("timezone").maybeSingle(),
+    supabase
+      .from("user_settings")
+      .select("timezone, mail_filter_prompt")
+      .maybeSingle(),
   ]);
 
   if (todosRes.error) {
@@ -60,9 +67,21 @@ export const loadTodoData = cache(async (): Promise<TodoPageData> => {
     };
   }
 
+  const gmailAccountIndex = settingsRes.error
+    ? null
+    : extractGmailAccountIndex(
+        settingsRes.data?.mail_filter_prompt as string | null | undefined,
+      );
+
   const mailDeadlines = (
     mailRes.error ? [] : mailRes.data ?? []
-  ) as MailDeadlineItem[];
+  ).map((row) => ({
+    ...(row as MailDeadlineItem),
+    gmail_url: getSafeGmailUrl(
+      (row.gmail_url as string | null | undefined) ?? null,
+      gmailAccountIndex,
+    ),
+  }));
 
   return {
     status: "ok",

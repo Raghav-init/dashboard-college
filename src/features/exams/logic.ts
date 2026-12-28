@@ -1,4 +1,57 @@
-import type { ExamCountdown, ExamItem } from "./types.ts";
+import type {
+  ExamCountdown,
+  ExamCourseOption,
+  ExamItem,
+} from "./types.ts";
+
+export function calculateScopedExamProgress(
+  course: ExamCourseOption,
+  coveredChapterIds: string[],
+): {
+  completed: number;
+  total: number;
+  percent: number;
+  coveredChapterCount: number;
+  coveredTitles: string[];
+  isScoped: boolean;
+} {
+  if (!coveredChapterIds || coveredChapterIds.length === 0) {
+    return {
+      completed: course.completed,
+      total: course.total,
+      percent: course.percent,
+      coveredChapterCount: course.chapters.length,
+      coveredTitles: [],
+      isScoped: false,
+    };
+  }
+
+  const selectedSet = new Set(coveredChapterIds);
+  const matching = course.chapters.filter((ch) => selectedSet.has(ch.id));
+  if (matching.length === 0) {
+    return {
+      completed: course.completed,
+      total: course.total,
+      percent: course.percent,
+      coveredChapterCount: course.chapters.length,
+      coveredTitles: [],
+      isScoped: false,
+    };
+  }
+
+  const completed = matching.reduce((sum, ch) => sum + ch.completed, 0);
+  const total = matching.reduce((sum, ch) => sum + ch.total, 0);
+  const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+  return {
+    completed,
+    total,
+    percent,
+    coveredChapterCount: matching.length,
+    coveredTitles: matching.map((ch) => ch.title),
+    isScoped: true,
+  };
+}
 
 export function getExamCountdown(
   examDateStr: string,

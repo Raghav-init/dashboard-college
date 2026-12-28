@@ -132,6 +132,7 @@ describe("exam schema & countdowns", () => {
           exam_time: null,
           room: null,
           syllabus_course_id: null,
+          covered_chapter_ids: [],
           created_at: "2026-12-01T00:00:00Z",
         },
         {
@@ -141,6 +142,7 @@ describe("exam schema & countdowns", () => {
           exam_time: null,
           room: null,
           syllabus_course_id: null,
+          covered_chapter_ids: [],
           created_at: "2026-12-01T00:00:00Z",
         },
         {
@@ -150,6 +152,7 @@ describe("exam schema & countdowns", () => {
           exam_time: null,
           room: null,
           syllabus_course_id: null,
+          covered_chapter_ids: [],
           created_at: "2026-12-01T00:00:00Z",
         },
       ],

@@ -3,6 +3,12 @@
 Each user connects **their own** Gmail account to College Dashboard using
 Google Apps Script—no Gmail permission is requested when you sign in.
 
+> **Important:** You **must** create and run this Apps Script inside the exact
+> Gmail account whose emails you want to sync (usually your **college Gmail**).
+> Your College Dashboard website login itself can be **any** Google account.
+> If you have multiple Google accounts signed in, open [script.google.com](https://script.google.com/)
+> while switched to your college account before creating the project.
+
 ## Steps
 1. Open your College Dashboard → **Settings** → **Gmail sync token**.
 2. Click **Generate sync token** and copy it immediately (it is shown only once;
@@ -31,4 +37,7 @@ Google Apps Script—no Gmail permission is requested when you sign in.
   receipt in `acknowledged_ids`. Deferred/unprocessed emails stay unlabeled and
   retry on the next run—never lost.
 - Never deletes anything in your Gmail.
+- Uses `?authuser=<your-mailbox-email>` on synced Gmail links so clicking
+  **Gmail** opens the exact right mailbox on every laptop and phone, even if
+  you are signed into multiple Google accounts.
 - To disconnect immediately, open **Settings** and click **Revoke token**.

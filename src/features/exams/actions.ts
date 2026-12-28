@@ -188,7 +188,11 @@ export async function saveExtractedExamsAction(
     })
     .map((exam) => ({
       user_id: user.id,
-      ...exam,
+      title: exam.title,
+      exam_date: exam.exam_date,
+      exam_time: exam.exam_time,
+      room: exam.room,
+      syllabus_course_id: exam.syllabus_course_id,
       updated_at: nowIso,
     }));
 
@@ -221,21 +225,13 @@ export async function addExamAction(
   formData: FormData,
 ): Promise<ExamActionResult> {
   void _prevState;
-  const parsed = examInputSchema.safeParse({
-    title: String(formData.get("title") ?? ""),
-    exam_date: String(formData.get("exam_date") ?? ""),
-    exam_time: String(formData.get("exam_time") ?? "") || null,
-    room: String(formData.get("room") ?? "") || null,
-    syllabus_course_id:
-      String(formData.get("syllabus_course_id") ?? "") || null,
-  });
-
-  if (!parsed.success) {
-    return {
-      ok: false,
-      error: parsed.error.issues[0]?.message ?? "Check the exam fields.",
-    };
-  }
+  const rawTitle = String(formData.get("title") ?? "").trim();
+  const syllabusCourseId =
+    String(formData.get("syllabus_course_id") ?? "").trim() || null;
+  const coveredRaw = formData
+    .getAll("covered_chapter_ids")
+    .map((value) => String(value).trim())
+    .filter(Boolean);
 
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
@@ -250,6 +246,42 @@ export async function addExamAction(
     return { ok: false, error: "Sign in again to add exams." };
   }
 
+  // If the simplified form omits exam name, derive it cleanly from the selected syllabus course
+  let resolvedTitle = rawTitle;
+  if (!resolvedTitle && syllabusCourseId) {
+    const { data: courseRow } = await supabase
+      .from("syllabus_courses")
+      .select("course_name, course_code")
+      .eq("id", syllabusCourseId)
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (courseRow?.course_name) {
+      resolvedTitle = courseRow.course_code
+        ? `${courseRow.course_name} (${courseRow.course_code})`
+        : String(courseRow.course_name);
+    }
+  }
+
+  const parsed = examInputSchema.safeParse({
+    title: resolvedTitle,
+    exam_date: String(formData.get("exam_date") ?? ""),
+    exam_time: String(formData.get("exam_time") ?? "") || null,
+    room: String(formData.get("room") ?? "") || null,
+    syllabus_course_id: syllabusCourseId,
+    covered_chapter_ids: coveredRaw,
+  });
+
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error:
+        !syllabusCourseId && !rawTitle
+          ? "Pick a theory course for the exam."
+          : (parsed.error.issues[0]?.message ?? "Check the exam fields."),
+    };
+  }
+
   const { error } = await supabase.from("exams").insert({
     user_id: user.id,
     ...parsed.data,
@@ -257,6 +289,28 @@ export async function addExamAction(
   });
 
   if (error) {
+    // Graceful fallback if 0012_exam_scope.sql has not been applied yet
+    if (error.code === "42703" || error.code === "PGRST204") {
+      const legacyInsert = await supabase.from("exams").insert({
+        user_id: user.id,
+        title: parsed.data.title,
+        exam_date: parsed.data.exam_date,
+        exam_time: parsed.data.exam_time,
+        room: parsed.data.room,
+        syllabus_course_id: parsed.data.syllabus_course_id,
+        updated_at: new Date().toISOString(),
+      });
+      if (!legacyInsert.error) {
+        revalidatePath("/exams");
+        revalidatePath("/deadlines");
+        revalidatePath("/");
+        return {
+          ok: true,
+          message:
+            "Exam added. Run 0012_exam_scope.sql in Supabase to save chapter-level scope.",
+        };
+      }
+    }
     return {
       ok: false,
       error:
@@ -265,6 +319,7 @@ export async function addExamAction(
   }
 
   revalidatePath("/exams");
+  revalidatePath("/deadlines");
   revalidatePath("/");
   return { ok: true, message: "Exam added." };
 }

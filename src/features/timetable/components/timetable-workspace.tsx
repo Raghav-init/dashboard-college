@@ -23,6 +23,7 @@ import {
   formatTimeRange,
   getCurrentAndNextClass,
   getDurationMinutes,
+  getZonedDateInfo,
   WEEKDAY_ORDER,
 } from "@/features/timetable/logic";
 import type {
@@ -64,12 +65,15 @@ export function TimetableWorkspace({
   const activeSatDay: DayOfWeek | null =
     selectedSatDay === "" ? null : (Number(selectedSatDay) as DayOfWeek);
 
+  const now = new Date();
+  const isSaturdayToday = getZonedDateInfo(now, timezone).dayOfWeek === 6;
+
   const summary = getCurrentAndNextClass(
-    new Date(),
+    now,
     timezone,
     entries,
     overrides,
-    activeSatDay,
+    isSaturdayToday ? activeSatDay : null,
   );
 
   const handleSaturdayChange = (value: string) => {
@@ -103,7 +107,7 @@ export function TimetableWorkspace({
 
   const entriesByDay = new Map<DayOfWeek, TimetableEntry[]>();
   for (const day of WEEKDAY_ORDER) {
-    if (day === 6 && activeSatDay !== null) {
+    if (day === 6 && isSaturdayToday && activeSatDay !== null) {
       entriesByDay.set(
         6,
         entries.filter((entry) => entry.day_of_week === activeSatDay),
@@ -162,54 +166,56 @@ export function TimetableWorkspace({
             </div>
           </div>
 
-          <div className="flex flex-col gap-2 rounded-lg border border-line bg-canvas/50 p-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <label
-                htmlFor="saturday-follow-day"
-                className="text-sm font-medium text-ink"
-              >
-                Saturday follows
-              </label>
-              <p className="text-xs text-ink-muted">
-                Choose which weekday&apos;s timetable repeats when there are
-                classes on Saturday.
-              </p>
-            </div>
+          {isSaturdayToday ? (
+            <div className="flex flex-col gap-2 rounded-lg border border-line bg-canvas/50 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <label
+                  htmlFor="saturday-follow-day"
+                  className="text-sm font-medium text-ink"
+                >
+                  Saturday follows
+                </label>
+                <p className="text-xs text-ink-muted">
+                  Choose which weekday&apos;s timetable repeats today on
+                  Saturday.
+                </p>
+              </div>
 
-            <div className="flex flex-col items-start gap-1 sm:items-end">
-              <select
-                id="saturday-follow-day"
-                value={selectedSatDay}
-                disabled={isSavingSat}
-                onChange={(event) => handleSaturdayChange(event.target.value)}
-                className="h-9 min-w-[170px] rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent/30 disabled:opacity-50"
-              >
-                <option value="">No classes (off)</option>
-                {WEEKDAYS_MON_FRI.map((day) => (
-                  <option key={day} value={String(day)}>
-                    {DAY_NAMES[day]}
-                  </option>
-                ))}
-              </select>
-              {satError ? (
-                <p
-                  role="alert"
-                  aria-live="polite"
-                  className="text-xs text-danger"
+              <div className="flex flex-col items-start gap-1 sm:items-end">
+                <select
+                  id="saturday-follow-day"
+                  value={selectedSatDay}
+                  disabled={isSavingSat}
+                  onChange={(event) => handleSaturdayChange(event.target.value)}
+                  className="h-9 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent/30 disabled:opacity-50 sm:min-w-[170px]"
                 >
-                  {satError}
-                </p>
-              ) : satMessage ? (
-                <p
-                  role="status"
-                  aria-live="polite"
-                  className="text-xs text-ok"
-                >
-                  {satMessage}
-                </p>
-              ) : null}
+                  <option value="">No classes (off)</option>
+                  {WEEKDAYS_MON_FRI.map((day) => (
+                    <option key={day} value={String(day)}>
+                      {DAY_NAMES[day]}
+                    </option>
+                  ))}
+                </select>
+                {satError ? (
+                  <p
+                    role="alert"
+                    aria-live="polite"
+                    className="text-xs text-danger"
+                  >
+                    {satError}
+                  </p>
+                ) : satMessage ? (
+                  <p
+                    role="status"
+                    aria-live="polite"
+                    className="text-xs text-ok"
+                  >
+                    {satMessage}
+                  </p>
+                ) : null}
+              </div>
             </div>
-          </div>
+          ) : null}
         </CardHeader>
 
         <CardContent className="space-y-4">
@@ -333,7 +339,8 @@ export function TimetableWorkspace({
                 WEEKDAY_ORDER.map((day) => {
                   const dayRows = entriesByDay.get(day) ?? [];
                   if (dayRows.length === 0) return null;
-                  const isRepeatedSat = day === 6 && activeSatDay !== null;
+                  const isRepeatedSat =
+                    day === 6 && isSaturdayToday && activeSatDay !== null;
 
                   return (
                     <div key={day} className="space-y-2">

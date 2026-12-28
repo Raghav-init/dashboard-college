@@ -52,6 +52,7 @@ export function TimetableUploadCard({
   existingCount,
 }: TimetableUploadCardProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [pastedText, setPastedText] = useState("");
   const [previewRows, setPreviewRows] = useState<TimetableEntryInput[] | null>(
@@ -168,37 +169,72 @@ export function TimetableUploadCard({
     });
   };
 
+  const showPanel = isOpen || previewRows !== null;
+
   return (
     <Card>
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
+      <CardHeader className={showPanel ? "pb-3" : "p-4 sm:p-5"}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
               <Upload className="h-4 w-4" aria-hidden="true" />
             </span>
-            <CardTitle>Upload timetable documents</CardTitle>
+            <div className="min-w-0">
+              <CardTitle>Upload timetable</CardTitle>
+              {!showPanel ? (
+                <p className="text-xs text-ink-muted">
+                  Add PDF, images, or pasted text when your schedule changes.
+                </p>
+              ) : null}
+            </div>
           </div>
-          {hasGeminiKey ? (
-            <Badge variant="ok">Gemini key ready</Badge>
-          ) : hasGroqKey ? (
-            <Badge variant="warning">Groq text-only ready</Badge>
-          ) : (
-            <Badge variant="neutral">No AI key saved</Badge>
-          )}
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            {showPanel ? (
+              hasGeminiKey ? (
+                <Badge variant="ok">Gemini key ready</Badge>
+              ) : hasGroqKey ? (
+                <Badge variant="warning">Groq text-only ready</Badge>
+              ) : (
+                <Badge variant="neutral">No AI key saved</Badge>
+              )
+            ) : null}
+            <Button
+              type="button"
+              variant={showPanel ? "outline" : "default"}
+              size="sm"
+              aria-expanded={showPanel}
+              onClick={() => setIsOpen((prev) => !prev)}
+            >
+              {showPanel ? (
+                <>
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Close</span>
+                </>
+              ) : (
+                <>
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Upload</span>
+                </>
+              )}
+            </Button>
+          </div>
         </div>
-        <CardDescription>
-          Upload up to {MAX_FILES} files together (PDF, PNG, JPG, WebP, or TXT,
-          max 5 MB each) using your own API key from{" "}
-          <Link
-            href="/settings"
-            className="font-medium text-accent underline-offset-2 hover:underline"
-          >
-            Settings
-          </Link>
-          . Nothing is saved until you confirm the preview below.
-        </CardDescription>
+        {showPanel ? (
+          <CardDescription>
+            Upload up to {MAX_FILES} files together (PDF, PNG, JPG, WebP, or
+            TXT, max 5 MB each) using your own API key from{" "}
+            <Link
+              href="/settings"
+              className="font-medium text-accent underline-offset-2 hover:underline"
+            >
+              Settings
+            </Link>
+            . Nothing is saved until you confirm the preview below.
+          </CardDescription>
+        ) : null}
       </CardHeader>
 
+      {showPanel ? (
       <CardContent className="space-y-4">
         {!hasGeminiKey && !hasGroqKey ? (
           <Alert variant="warning">
@@ -487,6 +523,7 @@ export function TimetableUploadCard({
           </div>
         ) : null}
       </CardContent>
+      ) : null}
     </Card>
   );
 }

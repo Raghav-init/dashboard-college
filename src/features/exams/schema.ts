@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+const uuidRegex =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export const examInputSchema = z.object({
   title: z
     .string()
@@ -36,13 +39,14 @@ export const examInputSchema = z.object({
     .optional()
     .transform((value) => (value ? value : null))
     .refine(
-      (value) =>
-        value === null ||
-        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-          value,
-        ),
+      (value) => value === null || uuidRegex.test(value),
       "Invalid linked course.",
     ),
+  covered_chapter_ids: z
+    .array(z.string().trim().regex(uuidRegex, "Invalid chapter ID."))
+    .max(60)
+    .optional()
+    .default([]),
 });
 
 export type ExamInput = z.infer<typeof examInputSchema>;

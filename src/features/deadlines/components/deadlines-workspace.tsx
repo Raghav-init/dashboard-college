@@ -327,105 +327,122 @@ export function DeadlinesWorkspace({
       {/* Mail deadlines segregated by tab */}
       {showMails ? (
         <section aria-labelledby="deadlines-mails-heading" className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-accent" aria-hidden="true" />
-              <h2
-                id="deadlines-mails-heading"
-                className="text-sm font-semibold text-ink"
-              >
-                Mail deadlines by tab
-              </h2>
-            </div>
-            <Link
-              href="/mails"
-              className="text-xs font-medium text-accent hover:underline"
-            >
-              Open Mails
-            </Link>
-          </div>
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <CardTitle id="deadlines-mails-heading">
+                      Mail deadlines by tab
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      Due dates extracted from your synced emails, grouped by
+                      tab.
+                    </CardDescription>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant="neutral" className="tabular-nums">
+                    {uniqueMailCount}
+                  </Badge>
+                  <Link
+                    href="/mails"
+                    className="text-xs font-medium text-accent hover:underline"
+                  >
+                    Open Mails
+                  </Link>
+                </div>
+              </div>
+            </CardHeader>
 
-          {data.mailGroups.length === 0 ? (
-            <Card>
-              <CardContent className="p-5">
+            <CardContent>
+              {data.mailGroups.length === 0 ? (
                 <p className="text-sm text-ink-muted">
                   No upcoming mail deadlines right now.
                 </p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid gap-3 md:grid-cols-2">
-              {data.mailGroups.map((group) => (
-                <Card key={group.category} className="flex flex-col">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <CardTitle className="text-sm">{group.category}</CardTitle>
-                      <Badge variant="neutral" className="tabular-nums">
-                        {group.items.length}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="flex-1">
-                    <ul className="divide-y divide-line">
-                      {group.items.map((mail) => {
-                        const due = getDueLabel(
-                          mail.deadline_date,
-                          data.todayStr,
-                        );
-                        return (
-                          <li
-                            key={`${group.category}-${mail.id}`}
-                            className="space-y-1.5 py-2.5 first:pt-0 last:pb-0"
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <p className="text-sm font-medium text-ink">
-                                {mail.subject}
-                              </p>
-                              <Badge
-                                variant={due.variant}
-                                className="shrink-0 tabular-nums"
-                              >
-                                {due.label}
-                              </Badge>
-                            </div>
-                            {mail.summary ? (
-                              <p className="line-clamp-2 text-xs text-ink-muted">
-                                {mail.summary}
-                              </p>
-                            ) : null}
-                            <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
-                              <span className="tabular-nums">
-                                Due {formatMailDate(mail.deadline_date)}
-                              </span>
-                              {mail.course_code ? (
-                                <Badge variant="accent" className="text-[11px]">
-                                  {mail.course_code}
-                                </Badge>
-                              ) : null}
-                              {mail.gmail_url ? (
-                                <a
-                                  href={mail.gmail_url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+              ) : (
+                <div className="grid gap-3 md:grid-cols-2">
+                  {data.mailGroups.map((group) => (
+                    <div
+                      key={group.category}
+                      className="flex flex-col rounded-xl border border-line bg-canvas/50 p-4"
+                    >
+                      <div className="mb-3 flex items-center justify-between gap-2 border-b border-line pb-2">
+                        <h3 className="text-sm font-semibold text-ink">
+                          {group.category}
+                        </h3>
+                        <Badge variant="neutral" className="tabular-nums">
+                          {group.items.length}
+                        </Badge>
+                      </div>
+
+                      <ul className="divide-y divide-line">
+                        {group.items.map((mail) => {
+                          const due = getDueLabel(
+                            mail.deadline_date,
+                            data.todayStr,
+                          );
+                          return (
+                            <li
+                              key={`${group.category}-${mail.id}`}
+                              className="space-y-1.5 py-2.5 first:pt-0 last:pb-0"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <p className="min-w-0 break-words text-sm font-medium text-ink">
+                                  {mail.subject}
+                                </p>
+                                <Badge
+                                  variant={due.variant}
+                                  className="shrink-0 tabular-nums"
                                 >
-                                  <span>Open in Gmail</span>
-                                  <ExternalLink
-                                    className="h-3 w-3"
-                                    aria-hidden="true"
-                                  />
-                                </a>
+                                  {due.label}
+                                </Badge>
+                              </div>
+                              {mail.summary ? (
+                                <p className="line-clamp-2 text-xs text-ink-muted">
+                                  {mail.summary}
+                                </p>
                               ) : null}
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
+                              <div className="flex flex-wrap items-center gap-3 text-xs text-ink-muted">
+                                <span className="tabular-nums">
+                                  Due {formatMailDate(mail.deadline_date)}
+                                </span>
+                                {mail.course_code ? (
+                                  <Badge
+                                    variant="accent"
+                                    className="text-[11px]"
+                                  >
+                                    {mail.course_code}
+                                  </Badge>
+                                ) : null}
+                                {mail.gmail_url ? (
+                                  <a
+                                    href={mail.gmail_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+                                  >
+                                    <span>Open in Gmail</span>
+                                    <ExternalLink
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                  </a>
+                                ) : null}
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </section>
       ) : null}
     </div>

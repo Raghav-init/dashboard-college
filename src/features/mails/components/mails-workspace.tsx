@@ -57,7 +57,10 @@ import {
   shouldPermanentlyDeleteHidden,
   sortMailsForTab,
 } from "@/features/mails/logic";
-import { getSafeGmailUrl } from "@/features/mails/privacy";
+import {
+  extractGmailAccountIndex,
+  getSafeGmailUrl,
+} from "@/features/mails/privacy";
 import type { MailItem, MailSyncStatus } from "@/features/mails/types";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
@@ -116,6 +119,7 @@ export function MailsWorkspace({
   const [ruleDraft, setRuleDraft] = useState<PendingRuleDraft | null>(null);
 
   const [filterRulesText, setFilterRulesText] = useState(mailFilterPrompt);
+  const gmailAccountIndex = extractGmailAccountIndex(filterRulesText);
   const [rulesMessage, setRulesMessage] = useState<string | null>(null);
   const [rulesError, setRulesError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -573,6 +577,31 @@ export function MailsWorkspace({
 
           <div className="space-y-4 border-t border-line p-4">
             <form onSubmit={handleSaveRules} className="space-y-3">
+              <p className="text-xs leading-relaxed text-ink-muted">
+                Tip: Install the latest{" "}
+                <code translate="no" className="text-ink">
+                  Code.gs
+                </code>{" "}
+                inside your <strong className="text-ink">college Gmail</strong>{" "}
+                so new mail links open the right account automatically on every
+                device via{" "}
+                <code translate="no" className="text-ink">
+                  ?authuser=
+                </code>
+                . For older links without{" "}
+                <code translate="no" className="text-ink">
+                  ?authuser=
+                </code>
+                , pasting your Gmail URL (like{" "}
+                <code translate="no" className="text-ink">
+                  https://mail.google.com/mail/u/2/#inbox
+                </code>
+                ) below rewrites them to{" "}
+                <code translate="no" className="text-ink">
+                  /u/{gmailAccountIndex ?? "0"}/
+                </code>
+                {gmailAccountIndex ? " (detected and active)." : "."}
+              </p>
               <textarea
                 aria-label="Personal AI email filtering instructions"
                 rows={4}
@@ -679,7 +708,7 @@ export function MailsWorkspace({
           <div
             role="tablist"
             aria-label="Email categories"
-            className="flex flex-wrap gap-1.5"
+            className="-mx-1 flex flex-nowrap gap-1.5 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible"
           >
             {MAIL_TABS.map((tab) => {
               const count = countByTab.get(tab) ?? 0;
@@ -977,7 +1006,7 @@ export function MailsWorkspace({
       ) : (
         <div className="space-y-3">
           {visibleMails.map((mail) => {
-            const safeUrl = getSafeGmailUrl(mail.gmail_url);
+            const safeUrl = getSafeGmailUrl(mail.gmail_url, gmailAccountIndex);
             const cats = getEffectiveCategories(mail);
             const isSelected = selectedIds.has(mail.id);
 

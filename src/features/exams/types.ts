@@ -1,3 +1,10 @@
+export interface ExamChapterOption {
+  id: string;
+  title: string;
+  completed: number;
+  total: number;
+}
+
 export interface ExamCourseOption {
   id: string;
   course_name: string;
@@ -5,6 +12,7 @@ export interface ExamCourseOption {
   completed: number;
   total: number;
   percent: number;
+  chapters: ExamChapterOption[];
 }
 
 export interface ExamItem {
@@ -14,6 +22,7 @@ export interface ExamItem {
   exam_time: string | null;
   room: string | null;
   syllabus_course_id: string | null;
+  covered_chapter_ids: string[];
   created_at: string;
 }
 
@@ -26,6 +35,7 @@ export interface ExamsPageData {
   userTimezone: string | null;
   hasGeminiKey: boolean;
   hasGroqKey: boolean;
+  scopeMigrationMissing: boolean;
 }
 
 export interface ExamCountdown {
