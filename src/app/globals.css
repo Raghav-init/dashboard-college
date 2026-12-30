@@ -2,80 +2,138 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme inline {
-  --color-canvas: var(--theme-canvas);
-  --color-surface: var(--theme-surface);
-  --color-surface-muted: var(--theme-surface-muted);
-  --color-ink: var(--theme-ink);
-  --color-ink-muted: var(--theme-ink-muted);
-  --color-line: var(--theme-line);
-  --color-line-strong: var(--theme-line-strong);
-  --color-accent: var(--theme-accent);
-  --color-accent-hover: var(--theme-accent-hover);
-  --color-accent-solid: var(--theme-accent-solid);
-  --color-accent-solid-hover: var(--theme-accent-solid-hover);
-  --color-accent-soft: var(--theme-accent-soft);
-  --color-ok: var(--theme-ok);
-  --color-ok-soft: var(--theme-ok-soft);
-  --color-warning: var(--theme-warning);
-  --color-warning-soft: var(--theme-warning-soft);
-  --color-danger: var(--theme-danger);
-  --color-danger-soft: var(--theme-danger-soft);
-
-  --font-sans: var(--font-plus-jakarta-sans), system-ui, -apple-system, sans-serif;
-}
+/* ==========================================================================
+   Obsidian & Crisp Paper — Dual-Mode Design Token System
+   :root = Crisp Paper (Light) | .dark = Obsidian (Dark)
+   Legacy --theme-* names alias directly to these tokens so existing classes
+   remain consistent across every route.
+   ========================================================================== */
 
 :root {
   color-scheme: light;
-  --theme-canvas: #f5f7fa;
-  --theme-surface: #ffffff;
-  --theme-surface-muted: #edf1f6;
-  --theme-ink: #141d26;
-  --theme-ink-muted: #556272;
-  --theme-line: #d8dfe8;
-  --theme-line-strong: #c0cbd8;
-  --theme-accent: #22508a;
-  --theme-accent-hover: #1a3f6e;
-  --theme-accent-solid: #22508a;
-  --theme-accent-solid-hover: #1a3f6e;
-  --theme-accent-soft: #e8eff8;
-  --theme-ok: #15803d;
-  --theme-ok-soft: #ecfdf3;
-  --theme-warning: #b45309;
-  --theme-warning-soft: #fff7e6;
-  --theme-danger: #b91c1c;
-  --theme-danger-soft: #fef2f2;
+
+  /* Core Surfaces & Borders */
+  --bg-canvas: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f4f4f5;
+  --border-subtle: #e4e4e7;
+  --border-hover: #d4d4d8;
+  --rim-light: none;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.02);
+  --card-shadow-hover: 0 4px 16px rgba(0, 0, 0, 0.06);
+
+  /* Typography & Accents */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent: #4f46e5;
+  --accent-link: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: #eef2ff;
+  --cta-primary-bg: #09090b;
+  --cta-primary-text: #fafafa;
+  --cta-primary-hover: #27272a;
+
+  /* Semantic Status (light) */
+  --status-ok: #047857;
+  --status-ok-soft: #ecfdf5;
+  --status-warning: #b45309;
+  --status-warning-soft: #fffbeb;
+  --status-danger: #be123c;
+  --status-danger-soft: #fff1f2;
+
+  /* Legacy aliases */
+  --theme-canvas: var(--bg-canvas);
+  --theme-surface: var(--bg-surface);
+  --theme-surface-muted: var(--bg-elevated);
+  --theme-ink: var(--text-primary);
+  --theme-ink-muted: var(--text-secondary);
+  --theme-line: var(--border-subtle);
+  --theme-line-strong: var(--border-hover);
+  --theme-accent: var(--accent-link);
+  --theme-accent-hover: var(--accent-hover);
+  --theme-accent-solid: var(--accent);
+  --theme-accent-solid-hover: var(--accent-hover);
+  --theme-accent-soft: var(--accent-soft);
+  --theme-ok: var(--status-ok);
+  --theme-ok-soft: var(--status-ok-soft);
+  --theme-warning: var(--status-warning);
+  --theme-warning-soft: var(--status-warning-soft);
+  --theme-danger: var(--status-danger);
+  --theme-danger-soft: var(--status-danger-soft);
 }
 
 .dark {
   color-scheme: dark;
-  --theme-canvas: #0c1118;
-  --theme-surface: #121923;
-  --theme-surface-muted: #182230;
-  --theme-ink: #e9eef5;
-  --theme-ink-muted: #98a6b8;
-  --theme-line: #263345;
-  --theme-line-strong: #394960;
-  --theme-accent: #74abf8;
-  --theme-accent-hover: #96c0fa;
-  --theme-accent-solid: #255db0;
-  --theme-accent-solid-hover: #1f4f96;
-  --theme-accent-soft: #192c46;
-  --theme-ok: #4ade80;
-  --theme-ok-soft: #12291c;
-  --theme-warning: #fbbf24;
-  --theme-warning-soft: #2e2410;
-  --theme-danger: #f87171;
-  --theme-danger-soft: #311719;
+
+  /* Core Surfaces & Borders */
+  --bg-canvas: #09090b;
+  --bg-surface: #111113;
+  --bg-elevated: #18181b;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 255, 255, 0.16);
+  --rim-light: inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  --card-shadow: none;
+  --card-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  /* Typography & Accents */
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --accent: #6366f1;
+  --accent-link: #818cf8;
+  --accent-hover: #a5b4fc;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --cta-primary-bg: #fafafa;
+  --cta-primary-text: #09090b;
+  --cta-primary-hover: #e4e4e7;
+
+  /* Semantic Status (dark) */
+  --status-ok: #34d399;
+  --status-ok-soft: rgba(16, 185, 129, 0.14);
+  --status-warning: #fbbf24;
+  --status-warning-soft: rgba(245, 158, 11, 0.14);
+  --status-danger: #fb7185;
+  --status-danger-soft: rgba(244, 63, 94, 0.14);
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-muted: var(--bg-elevated);
+  --color-elevated: var(--bg-elevated);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --color-muted: var(--text-muted);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-hover);
+  --color-accent: var(--accent-link);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-solid: var(--accent);
+  --color-accent-solid-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-cta: var(--cta-primary-bg);
+  --color-cta-text: var(--cta-primary-text);
+  --color-cta-hover: var(--cta-primary-hover);
+  --color-ok: var(--status-ok);
+  --color-ok-soft: var(--status-ok-soft);
+  --color-warning: var(--status-warning);
+  --color-warning-soft: var(--status-warning-soft);
+  --color-danger: var(--status-danger);
+  --color-danger-soft: var(--status-danger-soft);
+
+  --font-sans: var(--font-geist-sans), "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html,
   body {
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
   }
@@ -87,13 +145,18 @@
   }
 
   * {
-    border-color: var(--color-line);
+    border-color: var(--border-subtle);
   }
 
   select,
   option {
-    background-color: var(--color-surface);
-    color: var(--color-ink);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+  }
+
+  ::selection {
+    background-color: rgba(99, 102, 241, 0.28);
+    color: var(--text-primary);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -108,6 +171,235 @@
   }
 }
 
+/* ==========================================================================
+   Architectural Canvas Background (Fixed, non-scrolling, pointer-events-none)
+   ========================================================================== */
+.canvas-ambient {
+  background-image: radial-gradient(
+    ellipse 80% 45% at 50% -10%,
+    rgba(79, 70, 229, 0.045),
+    transparent 70%
+  );
+}
+
+.dark .canvas-ambient {
+  background-image: radial-gradient(
+    ellipse 80% 45% at 50% -10%,
+    rgba(99, 102, 241, 0.09),
+    transparent 70%
+  );
+}
+
+.canvas-dots {
+  background-image: radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, #000 30%, transparent 100%);
+}
+
+.dark .canvas-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+}
+
+/* ==========================================================================
+   Cards & Dark-Mode Mouse-Tracking Spotlight Sheen
+   ========================================================================== */
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--rim-light), var(--card-shadow);
+}
+
+.surface-card-interactive {
+  transition: transform 200ms ease-out, border-color 200ms ease-out, box-shadow 200ms ease-out;
+}
+
+.surface-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-hover);
+  box-shadow: var(--rim-light), var(--card-shadow-hover);
+}
+
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-card::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+.dark .spotlight-card:hover::before {
+  opacity: 1;
+  background: radial-gradient(
+    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(99, 102, 241, 0.12),
+    transparent 45%
+  );
+}
+
+.dark .spotlight-card::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+  background: radial-gradient(
+    300px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(129, 140, 248, 0.35),
+    transparent 45%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+.dark .spotlight-card:hover::after {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface-card-interactive:hover {
+    transform: none;
+  }
+  .spotlight-card::before,
+  .spotlight-card::after {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Typography Tier Helpers (Strict 6-Tier Visual Scale)
+   ========================================================================== */
+.type-t1 {
+  font-size: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.type-t2 {
+  font-size: clamp(1.5rem, 1.35rem + 0.45vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.type-t3 {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.type-t4 {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.type-t5 {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--text-muted);
+}
+
+.type-t6 {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+/* ==========================================================================
+   Skeleton Shimmer
+   ========================================================================== */
+@keyframes shimmer-slide {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-elevated) 25%,
+    rgba(113, 113, 122, 0.14) 50%,
+    var(--bg-elevated) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-slide 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background: var(--bg-elevated);
+  }
+}
+
+/* Scroll strip edge fade for horizontal tabs */
+.scroll-fade-right {
+  -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+}
+
+@media (min-width: 1024px) {
+  .scroll-fade-right-mobile-only {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hover-reveal action buttons (always visible on keyboard focus & touch) */
+.hover-reveal-action {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.group:hover .hover-reveal-action,
+.group:focus-within .hover-reveal-action,
+.hover-reveal-action:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .hover-reveal-action {
+    opacity: 1;
+  }
+}
+
+/* Safe-area utilities for Android / iOS PWA */
 .pt-safe {
   padding-top: env(safe-area-inset-top);
 }

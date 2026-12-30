@@ -1,106 +1,84 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
+import { setThemeMode, useThemeMode, type ThemeMode } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-const STORAGE_KEY = "cd-theme";
-const THEME_EVENT = "college-dashboard-theme-change";
-
-function getThemeSnapshot(): "dark" | "light" {
-  if (typeof document === "undefined") return "light";
-  return document.documentElement.classList.contains("dark") ? "dark" : "light";
-}
-
-function getServerSnapshot(): "dark" | "light" {
-  return "light";
-}
-
-function subscribeTheme(onChange: () => void): () => void {
-  if (typeof window === "undefined") return () => {};
-  const handleCustom = () => onChange();
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key === STORAGE_KEY) {
-      const nextDark = event.newValue === "dark";
-      document.documentElement.classList.toggle("dark", nextDark);
-      onChange();
-    }
-  };
-  window.addEventListener(THEME_EVENT, handleCustom);
-  window.addEventListener("storage", handleStorage);
-  return () => {
-    window.removeEventListener(THEME_EVENT, handleCustom);
-    window.removeEventListener("storage", handleStorage);
-  };
-}
-
-function applyTheme(next: "dark" | "light") {
-  const isDark = next === "dark";
-  document.documentElement.classList.toggle("dark", isDark);
-  try {
-    localStorage.setItem(STORAGE_KEY, next);
-  } catch {
-    // Ignore storage errors (e.g., restricted browser modes)
-  }
-  const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-  if (metaThemeColor) {
-    metaThemeColor.setAttribute("content", isDark ? "#121923" : "#22508a");
-  }
-  window.dispatchEvent(new Event(THEME_EVENT));
-}
-
 interface ThemeToggleProps {
-  variant?: "icon" | "sidebar";
+  variant?: "icon" | "segmented";
   className?: string;
 }
 
-export function ThemeToggle({ variant = "icon", className }: ThemeToggleProps) {
-  const theme = useSyncExternalStore(
-    subscribeTheme,
-    getThemeSnapshot,
-    getServerSnapshot,
-  );
-  const isDark = theme === "dark";
-  const nextTheme = isDark ? "light" : "dark";
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+const MODE_OPTIONS: Array<{
+  mode: ThemeMode;
+  label: string;
+  icon: typeof Sun;
+}> = [
+  { mode: "light", label: "Light", icon: Sun },
+  { mode: "dark", label: "Dark", icon: Moon },
+  { mode: "system", label: "System", icon: Monitor },
+];
 
-  if (variant === "sidebar") {
+const NEXT_MODE: Record<ThemeMode, ThemeMode> = {
+  light: "dark",
+  dark: "system",
+  system: "light",
+};
+
+export function ThemeToggle({ variant = "icon", className }: ThemeToggleProps) {
+  const mode = useThemeMode();
+
+  if (variant === "segmented") {
     return (
-      <button
-        type="button"
-        onClick={() => applyTheme(nextTheme)}
-        aria-label={label}
+      <div
+        role="group"
+        aria-label="Color theme"
         className={cn(
-          "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+          "grid grid-cols-3 gap-0.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5",
           className,
         )}
       >
-        {isDark ? (
-          <Sun className="h-4 w-4 shrink-0" aria-hidden="true" />
-        ) : (
-          <Moon className="h-4 w-4 shrink-0" aria-hidden="true" />
-        )}
-        <span>{isDark ? "Light mode" : "Dark mode"}</span>
-      </button>
+        {MODE_OPTIONS.map((item) => {
+          const Icon = item.icon;
+          const active = mode === item.mode;
+          return (
+            <button
+              key={item.mode}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setThemeMode(item.mode)}
+              className={cn(
+                "inline-flex h-7 items-center justify-center gap-1 rounded-md px-2 text-[11px] font-medium transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]",
+                active
+                  ? "border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs dark:border-white/10 dark:shadow-none"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]",
+              )}
+            >
+              <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
     );
   }
+
+  const ActiveIcon = mode === "dark" ? Moon : mode === "light" ? Sun : Monitor;
+  const nextMode = NEXT_MODE[mode];
+  const label = `Theme: ${mode}. Switch to ${nextMode}`;
 
   return (
     <button
       type="button"
-      onClick={() => applyTheme(nextTheme)}
+      onClick={() => setThemeMode(nextMode)}
       aria-label={label}
       title={label}
       className={cn(
-        "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-surface text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-all duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]",
         className,
       )}
     >
-      {isDark ? (
-        <Sun className="h-4 w-4" aria-hidden="true" />
-      ) : (
-        <Moon className="h-4 w-4" aria-hidden="true" />
-      )}
+      <ActiveIcon className="h-4 w-4" aria-hidden="true" />
     </button>
   );
 }

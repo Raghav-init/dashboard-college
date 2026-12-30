@@ -33,13 +33,13 @@ export function LiveClassProgress({
     progress.remainingMinutes === 0
       ? "Ending now"
       : progress.remainingMinutes === 1
-        ? "1 min left"
-        : `${progress.remainingMinutes} min left`;
+        ? "1m left"
+        : `${progress.remainingMinutes}m left`;
 
   return (
     <div className="space-y-1.5 pt-1">
-      <div className="flex items-center justify-between gap-2 text-[11px] font-medium text-ink-muted tabular-nums">
-        <span>{progress.percent}% done</span>
+      <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-medium text-[var(--text-muted)] tabular-nums">
+        <span>{progress.percent}% complete</span>
         <span>{remainingLabel}</span>
       </div>
       <div
@@ -48,10 +48,10 @@ export function LiveClassProgress({
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={progress.percent}
-        className="h-1.5 w-full overflow-hidden rounded-full bg-surface-muted"
+        className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
       >
         <div
-          className="h-full rounded-full bg-accent-solid transition-[width] duration-300"
+          className="h-full rounded-full bg-[var(--accent)] transition-[width] duration-300"
           style={{ width: `${progress.percent}%` }}
         />
       </div>

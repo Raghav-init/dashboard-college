@@ -15,12 +15,14 @@ export default async function DeadlinesPage() {
   if (data.status === "error") {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-          Deadlines
-        </h1>
+        <h1 className="type-t2">Deadlines</h1>
         <Alert variant="error">
-          <p className="font-medium text-danger">{data.errorTitle}</p>
-          <p className="mt-1 text-xs text-ink-muted">{data.errorMessage}</p>
+          <p className="font-medium text-rose-700 dark:text-rose-400">
+            {data.errorTitle}
+          </p>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            {data.errorMessage}
+          </p>
         </Alert>
       </div>
     );

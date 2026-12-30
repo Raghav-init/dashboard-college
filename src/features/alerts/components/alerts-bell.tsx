@@ -60,7 +60,7 @@ function PopoverResolveButton({
         <span>{isPending ? "Saving…" : "Mark resolved"}</span>
       </Button>
       {error ? (
-        <p role="alert" aria-live="polite" className="text-[11px] text-danger">
+        <p role="alert" aria-live="polite" className="text-[11px] text-rose-600 dark:text-rose-400">
           {error}
         </p>
       ) : null}
@@ -89,10 +89,10 @@ export function AlertsBell({ result }: AlertsBellProps) {
 
   const badgeTone =
     hasLoadError || hasErrorAlert
-      ? "bg-danger text-white dark:text-[#131b26]"
+      ? "bg-rose-600 text-white dark:bg-rose-500"
       : hasWarningAlert
-        ? "bg-warning text-white dark:text-[#131b26]"
-        : "bg-accent-solid text-white";
+        ? "bg-amber-600 text-white dark:bg-amber-500"
+        : "bg-[var(--accent)] text-white";
 
   const clearCloseTimer = () => {
     if (closeTimerRef.current !== null) {
@@ -179,8 +179,8 @@ export function AlertsBell({ result }: AlertsBellProps) {
         aria-controls="alerts-popover"
         onClick={handleToggleClick}
         className={cn(
-          "relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-surface text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-          open && "bg-surface-muted text-ink",
+          "relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] transition-all duration-150 hover:border-[var(--border-hover)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]",
+          open && "border-[var(--border-hover)] bg-[var(--bg-elevated)] text-[var(--text-primary)]",
         )}
       >
         <Bell className="h-4 w-4" aria-hidden="true" />
@@ -188,7 +188,7 @@ export function AlertsBell({ result }: AlertsBellProps) {
           <span
             aria-hidden="true"
             className={cn(
-              "absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none tabular-nums ring-2 ring-surface",
+              "absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] font-semibold leading-none tabular-nums ring-2 ring-[var(--bg-surface)]",
               badgeTone,
             )}
           >
@@ -202,17 +202,18 @@ export function AlertsBell({ result }: AlertsBellProps) {
           id="alerts-popover"
           role="dialog"
           aria-label="Alerts"
-          className="fixed inset-x-3 top-[calc(4rem+env(safe-area-inset-top))] z-50 rounded-xl border border-line-strong bg-surface text-ink shadow-xl sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-[24rem] dark:shadow-black/50"
+          className="fixed inset-x-3 top-[calc(4rem+env(safe-area-inset-top))] z-50 rounded-xl border border-[var(--border-hover)] bg-[var(--bg-surface)]/95 text-[var(--text-primary)] shadow-xl backdrop-blur-md sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-[24rem] dark:shadow-black/60"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+          <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
             <div className="flex items-center gap-2">
-              <p className="text-sm font-semibold text-ink">Alerts</p>
+              <p className="text-[13px] font-semibold text-[var(--text-primary)]">
+                Alerts
+              </p>
               {hasLoadError ? (
                 <Badge variant="danger">Error</Badge>
               ) : badgeCount > 0 ? (
                 <Badge
                   variant={hasErrorAlert ? "danger" : hasWarningAlert ? "warning" : "accent"}
-                  className="tabular-nums"
                 >
                   {badgeCount} active
                 </Badge>
@@ -227,7 +228,7 @@ export function AlertsBell({ result }: AlertsBellProps) {
                 setOpen(false);
                 setPinned(false);
               }}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -237,14 +238,14 @@ export function AlertsBell({ result }: AlertsBellProps) {
             {result.status === "error" ? (
               <Alert variant="error" className="flex items-start gap-2.5 p-3">
                 <XCircle
-                  className="mt-0.5 h-4 w-4 shrink-0 text-danger"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400"
                   aria-hidden="true"
                 />
                 <div className="min-w-0 space-y-0.5">
-                  <p className="text-xs font-medium text-danger">
+                  <p className="text-xs font-medium text-rose-700 dark:text-rose-400">
                     {result.title}
                   </p>
-                  <p className="text-xs leading-relaxed text-ink-muted">
+                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                     {result.message}
                   </p>
                 </div>
@@ -252,11 +253,11 @@ export function AlertsBell({ result }: AlertsBellProps) {
             ) : visibleAlerts.length === 0 ? (
               <Alert variant="ok" className="flex items-center gap-2.5 p-3">
                 <CheckCircle2
-                  className="h-4 w-4 shrink-0 text-ok"
+                  className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
                   aria-hidden="true"
                 />
-                <p className="text-xs text-ink">
-                  All clear. No active warnings or errors right now.
+                <p className="text-xs text-[var(--text-primary)]">
+                  All clear. No active alerts.
                 </p>
               </Alert>
             ) : (
@@ -273,36 +274,36 @@ export function AlertsBell({ result }: AlertsBellProps) {
                     <div className="flex items-start gap-2.5">
                       {item.severity === "error" ? (
                         <XCircle
-                          className="mt-0.5 h-4 w-4 shrink-0 text-danger"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400"
                           aria-hidden="true"
                         />
                       ) : item.severity === "warning" ? (
                         <AlertTriangle
-                          className="mt-0.5 h-4 w-4 shrink-0 text-warning"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
                           aria-hidden="true"
                         />
                       ) : (
                         <Info
-                          className="mt-0.5 h-4 w-4 shrink-0 text-accent"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
                           aria-hidden="true"
                         />
                       )}
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <p className="break-words text-xs font-semibold text-ink">
+                          <p className="break-words text-xs font-semibold text-[var(--text-primary)]">
                             {item.title}
                           </p>
                           <Badge
                             variant={getAlertBadgeVariant(item.severity)}
-                            className="text-[11px]"
+                            className="text-[10px]"
                           >
                             {getAlertKindLabel(item.kind)}
                           </Badge>
                         </div>
-                        <p className="text-xs leading-relaxed text-ink-muted">
+                        <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                           {item.message}
                         </p>
-                        <p className="text-[11px] text-ink-muted tabular-nums">
+                        <p className="font-mono text-[10px] text-[var(--text-muted)] tabular-nums">
                           {formatAlertTimestamp(item.created_at)}
                         </p>
                       </div>

@@ -51,61 +51,63 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         : null;
 
   return (
-    <main className="relative flex min-h-screen flex-col items-center justify-center px-4 py-10">
-      <div className="absolute top-4 right-4">
+    <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[var(--bg-canvas)] px-4 py-10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+      >
+        <div className="canvas-ambient absolute inset-0" />
+        <div className="canvas-dots absolute inset-0" />
+      </div>
+
+      <div className="absolute top-4 right-4 z-10">
         <ThemeToggle variant="icon" />
       </div>
-      <div className="w-full max-w-sm space-y-6">
+
+      <div className="relative z-10 w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center gap-3 text-center">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-solid text-white">
+          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--cta-primary-bg)] text-[var(--cta-primary-text)] shadow-sm">
             <LayoutGrid className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight text-ink">
-              College Dashboard
-            </h1>
-            <p className="text-sm text-ink-muted">
-              Open-source college workspace with your own data and API keys.
+            <h1 className="type-t2">College Dashboard</h1>
+            <p className="type-t4">
+              Your open-source academic workspace.
             </p>
           </div>
         </div>
 
         <Card>
           <CardHeader className="pb-4">
-            <CardTitle>Sign in or create an account</CardTitle>
+            <CardTitle>Sign in</CardTitle>
             <CardDescription>
-              Uses Google only for your basic profile and email. We never ask
-              for Gmail permission here.
+              Basic profile and email only — no Gmail permission requested.
             </CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-4">
             {params.deleted === "1" ? (
               <Alert variant="ok">
-                Your account and dashboard data have been deleted.
+                Account and dashboard data deleted.
               </Alert>
             ) : null}
 
             {!configured ? (
               <Alert variant="warning" className="flex items-start gap-2.5">
                 <AlertTriangle
-                  className="mt-0.5 h-4 w-4 shrink-0 text-warning"
+                  className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400"
                   aria-hidden="true"
                 />
                 <div className="space-y-1">
-                  <p className="font-medium text-warning">
+                  <p className="font-medium text-amber-700 dark:text-amber-400">
                     Supabase setup needed
                   </p>
-                  <p className="text-xs leading-relaxed text-ink-muted">
+                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                     Add {missingVars.join(" and ")} to{" "}
-                    <code className="rounded bg-surface px-1 py-0.5 text-ink">
+                    <code className="rounded bg-[var(--bg-elevated)] px-1 py-0.5 font-mono text-[var(--text-primary)]">
                       .env.local
-                    </code>
-                    , then restart the app. See{" "}
-                    <code className="rounded bg-surface px-1 py-0.5 text-ink">
-                      README.md
                     </code>{" "}
-                    for setup steps.
+                    and restart.
                   </p>
                 </div>
               </Alert>
@@ -116,11 +118,11 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               initialError={callbackError}
             />
 
-            <p className="text-center text-xs leading-relaxed text-ink-muted">
-              By continuing, you agree to how your data is handled in our{" "}
+            <p className="text-center text-xs leading-relaxed text-[var(--text-muted)]">
+              By continuing, you agree to our{" "}
               <Link
                 href="/privacy"
-                className="font-medium text-accent underline-offset-2 hover:underline"
+                className="font-medium text-[var(--accent)] underline-offset-2 hover:underline"
               >
                 Privacy policy
               </Link>

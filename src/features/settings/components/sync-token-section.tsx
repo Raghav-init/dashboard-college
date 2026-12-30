@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { Check, Copy, Mail, RefreshCw, ShieldOff } from "lucide-react";
+import { useToast } from "@/components/toast-provider";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,24 +24,24 @@ interface SyncTokenSectionProps {
 }
 
 export function SyncTokenSection({ activeToken }: SyncTokenSectionProps) {
+  const { showToast } = useToast();
   const [revealedToken, setRevealedToken] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const handleGenerate = () => {
     setError(null);
-    setStatusMessage(null);
     setCopied(false);
     startTransition(async () => {
       const res = await generateSyncTokenAction();
       if (!res.ok) {
         setError(res.error ?? "Could not create sync token.");
+        showToast(res.error ?? "Could not create sync token.", "error");
         return;
       }
       setRevealedToken(res.rawToken ?? null);
-      setStatusMessage(res.message ?? "Sync token created.");
+      showToast(res.message ?? "Sync token generated.", "ok");
     });
   };
 
@@ -48,22 +49,22 @@ export function SyncTokenSection({ activeToken }: SyncTokenSectionProps) {
     if (
       typeof window !== "undefined" &&
       !window.confirm(
-        "Revoke this Gmail sync token? Any Apps Script using it will stop syncing immediately.",
+        "Revoke this Gmail sync token? Apps Script stops syncing immediately.",
       )
     ) {
       return;
     }
     setError(null);
-    setStatusMessage(null);
     setRevealedToken(null);
     setCopied(false);
     startTransition(async () => {
       const res = await revokeSyncTokenAction();
       if (!res.ok) {
         setError(res.error ?? "Could not revoke sync token.");
+        showToast(res.error ?? "Could not revoke sync token.", "error");
         return;
       }
-      setStatusMessage(res.message ?? "Sync token revoked.");
+      showToast("Sync token revoked.", "ok");
     });
   };
 
@@ -72,8 +73,10 @@ export function SyncTokenSection({ activeToken }: SyncTokenSectionProps) {
     try {
       await navigator.clipboard.writeText(revealedToken);
       setCopied(true);
+      showToast("Sync token copied.", "ok");
     } catch {
-      setError("Could not copy automatically. Select and copy the token manually.");
+      setError("Could not copy automatically. Copy the token manually.");
+      showToast("Could not copy automatically.", "error");
     }
   };
 
@@ -82,59 +85,58 @@ export function SyncTokenSection({ activeToken }: SyncTokenSectionProps) {
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]">
               <Mail className="h-4 w-4" aria-hidden="true" />
             </span>
-            <CardTitle>Gmail sync token</CardTitle>
+            <div>
+              <CardTitle>Gmail sync token</CardTitle>
+              <CardDescription className="text-xs">
+                Stored strictly as a SHA-256 hash. Shown once on creation.
+              </CardDescription>
+            </div>
           </div>
           {activeToken ? (
-            <Badge variant="ok" className="tabular-nums">
-              Active (••••{activeToken.last4})
-            </Badge>
+            <Badge variant="ok">Active · ••••{activeToken.last4}</Badge>
           ) : (
             <Badge variant="neutral">No active token</Badge>
           )}
         </div>
-        <CardDescription>
-          Connects your own Google Apps Script (Stage 4) to your account. Only a
-          one-way SHA-256 hash is saved in the database. Revoking immediately
-          stops old scripts from syncing.
-        </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-4">
+        {/* Scannable 2-bullet Apps Script callout */}
         <Alert variant="info">
-          <p className="font-medium text-ink">
-            Which Gmail account should run Apps Script?
-          </p>
-          <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            You <strong className="text-ink">must</strong> create and run{" "}
-            <code translate="no" className="text-ink">
-              Code.gs
-            </code>{" "}
-            inside the exact Gmail account whose emails you want to sync
-            (usually your <strong className="text-ink">college Gmail</strong>).
-            Your dashboard login itself can be any Google account. The latest{" "}
-            <code translate="no" className="text-ink">
-              Code.gs
-            </code>{" "}
-            also adds <code translate="no" className="text-ink">?authuser=</code>{" "}
-            automatically so Gmail buttons open the right mailbox on every
-            phone and laptop.
-          </p>
+          <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <li>
+              Run{" "}
+              <code translate="no" className="font-mono text-[var(--text-primary)]">
+                integrations/gmail/Code.gs
+              </code>{" "}
+              inside the exact Gmail account you want to sync (usually your
+              college inbox).
+            </li>
+            <li>
+              The script appends{" "}
+              <code translate="no" className="font-mono text-[var(--text-primary)]">
+                ?authuser=
+              </code>{" "}
+              automatically so Gmail links open the right mailbox across
+              devices.
+            </li>
+          </ul>
         </Alert>
 
         {error ? <Alert variant="error">{error}</Alert> : null}
 
         {revealedToken ? (
           <Alert variant="warning" className="space-y-3">
-            <p className="font-medium text-warning">
-              Copy this token now—it will not be shown again
+            <p className="text-xs font-medium text-amber-700 dark:text-amber-400">
+              Copy this token now — it will not be shown again.
             </p>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <code
                 translate="no"
-                className="block w-full overflow-x-auto rounded-md border border-line bg-surface px-3 py-2 text-xs text-ink"
+                className="block w-full overflow-x-auto rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 font-mono text-xs text-[var(--text-primary)]"
               >
                 {revealedToken}
               </code>
@@ -143,23 +145,29 @@ export function SyncTokenSection({ activeToken }: SyncTokenSectionProps) {
                 variant="outline"
                 size="sm"
                 className="shrink-0"
-                onClick={handleCopy}
+                onClick={() => void handleCopy()}
               >
                 {copied ? (
-                  <Check className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
+                  <Check
+                    className="h-3.5 w-3.5 text-emerald-500"
+                    aria-hidden="true"
+                  />
                 ) : (
                   <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                <span>{copied ? "Copied" : "Copy token"}</span>
+                <span>{copied ? "Copied" : "Copy"}</span>
               </Button>
             </div>
           </Alert>
-        ) : statusMessage ? (
-          <Alert variant="ok">{statusMessage}</Alert>
         ) : null}
 
         <div className="flex flex-wrap gap-2">
-          <Button type="button" disabled={isPending} onClick={handleGenerate}>
+          <Button
+            type="button"
+            variant={activeToken ? "outline" : "default"}
+            disabled={isPending}
+            onClick={handleGenerate}
+          >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
               {isPending
@@ -173,12 +181,13 @@ export function SyncTokenSection({ activeToken }: SyncTokenSectionProps) {
           {activeToken ? (
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               disabled={isPending}
               onClick={handleRevoke}
+              className="text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:text-rose-400 dark:hover:bg-rose-500/10"
             >
               <ShieldOff className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Revoke token</span>
+              <span>Revoke</span>
             </Button>
           ) : null}
         </div>

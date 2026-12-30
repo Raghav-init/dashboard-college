@@ -41,8 +41,8 @@ export function WeatherCardClient({
           status: "error",
           message:
             response.status === 429
-              ? "Open-Meteo is busy right now. Try again in a moment."
-              : "Weather service is temporarily unavailable.",
+              ? "Open-Meteo is busy. Try again shortly."
+              : "Weather service unavailable.",
         });
         return;
       }
@@ -55,7 +55,7 @@ export function WeatherCardClient({
       if (!summary) {
         setResult({
           status: "error",
-          message: "Weather data was incomplete. Try again shortly.",
+          message: "Weather data was incomplete.",
         });
         return;
       }
@@ -64,15 +64,13 @@ export function WeatherCardClient({
     } catch {
       setResult({
         status: "error",
-        message: "Could not reach Open-Meteo right now.",
+        message: "Could not reach Open-Meteo.",
       });
     } finally {
       setIsRetrying(false);
     }
   }, [location]);
 
-  // If the server (e.g. Render's shared IP) could not reach or was rate-limited by Open-Meteo,
-  // automatically fetch directly from the user's browser once.
   useEffect(() => {
     if (
       initialResult.status === "error" &&
@@ -85,69 +83,66 @@ export function WeatherCardClient({
   }, [fetchFromBrowser, initialResult.status, location]);
 
   return (
-    <div className="flex h-full min-w-0 flex-col justify-center space-y-1.5 p-4 sm:p-5">
+    <div className="flex h-full min-w-0 flex-col justify-between gap-3 p-5">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium text-ink-muted">Weather</p>
+        <p className="type-t5">Weather</p>
         {result.status === "ok" && result.weather.rainWarning ? (
-          <CloudRain className="h-4 w-4 text-warning" aria-hidden="true" />
+          <CloudRain
+            className="h-4 w-4 text-amber-600 dark:text-amber-400"
+            aria-hidden="true"
+          />
         ) : (
-          <CloudSun className="h-4 w-4 text-accent" aria-hidden="true" />
+          <CloudSun
+            className="h-4 w-4 text-[var(--text-muted)]"
+            aria-hidden="true"
+          />
         )}
       </div>
 
       {result.status === "ok" ? (
-        <>
-          <p className="text-lg font-semibold tracking-tight text-ink tabular-nums">
-            {result.weather.temperatureC}°C{" "}
-            <span className="text-sm font-normal text-ink-muted">
-              {result.weather.conditionLabel}
-            </span>
+        <div className="space-y-1.5">
+          <p className="type-t1">{result.weather.temperatureC}°</p>
+          <p className="text-[13px] font-medium text-[var(--text-primary)]">
+            {result.weather.conditionLabel}
           </p>
-          <p className="text-xs leading-relaxed text-ink-muted">
+          <p className="truncate text-xs text-[var(--text-muted)]">
             {result.weather.locationLabel}
           </p>
           {result.weather.rainWarning ? (
-            <Badge variant="warning" className="mt-0.5 w-fit">
+            <Badge variant="warning" className="mt-1">
               {result.weather.rainWarning}
             </Badge>
-          ) : (
-            <p className="text-xs text-ok">Clear for now</p>
-          )}
-        </>
+          ) : null}
+        </div>
       ) : result.status === "error" ? (
-        <>
-          <p className="text-base font-semibold text-ink">
-            {isRetrying ? "Loading weather…" : "Weather unavailable"}
+        <div className="space-y-1.5">
+          <p className="type-t3">
+            {isRetrying ? "Loading…" : "Unavailable"}
           </p>
-          <p className="text-xs leading-relaxed text-ink-muted">
-            {isRetrying
-              ? "Fetching live weather from your browser…"
-              : result.message}
+          <p className="type-t4">
+            {isRetrying ? "Fetching live weather…" : result.message}
           </p>
           {!isRetrying ? (
             <button
               type="button"
               onClick={() => void fetchFromBrowser()}
-              className="mt-1 inline-flex w-fit items-center gap-1.5 text-xs font-medium text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="mt-1 inline-flex w-fit items-center gap-1.5 text-xs font-medium text-[var(--accent)] hover:underline"
             >
               <RefreshCw className="h-3 w-3" aria-hidden="true" />
               <span>Retry</span>
             </button>
           ) : null}
-        </>
+        </div>
       ) : (
-        <>
-          <p className="text-base font-semibold text-ink">No location saved</p>
-          <p className="text-xs leading-relaxed text-ink-muted">
-            <Link
-              href="/settings"
-              className="font-medium text-accent underline-offset-2 hover:underline"
-            >
-              Add your city in Settings
-            </Link>{" "}
-            for live weather.
-          </p>
-        </>
+        <div className="space-y-1.5">
+          <p className="type-t3">No city set</p>
+          <Link
+            href="/settings?tab=location"
+            className="inline-flex text-xs font-medium text-[var(--accent)] hover:underline"
+          >
+            Set location in Settings
+          </Link>
+        </div>
       )}
     </div>
   );

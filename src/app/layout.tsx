@@ -1,10 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-plus-jakarta-sans",
+  variable: "--font-geist-sans",
+  display: "swap",
+});
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
@@ -24,8 +30,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#22508a" },
-    { media: "(prefers-color-scheme: dark)", color: "#121923" },
+    { media: "(prefers-color-scheme: light)", color: "#FAFAFA" },
+    { media: "(prefers-color-scheme: dark)", color: "#09090B" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -36,14 +42,14 @@ const themeInitScript = `
 (function() {
   try {
     var stored = localStorage.getItem("cd-theme");
+    var mode = stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
     var prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    var isDark = stored === "dark" || (!stored && prefersDark);
-    if (isDark) {
-      document.documentElement.classList.add("dark");
-    }
+    var isDark = mode === "dark" || (mode === "system" && prefersDark);
+    document.documentElement.classList.toggle("dark", isDark);
+    document.documentElement.dataset.themeMode = mode;
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", isDark ? "#121923" : "#22508a");
+      meta.setAttribute("content", isDark ? "#09090B" : "#FAFAFA");
     }
   } catch (e) {}
 })();
@@ -57,13 +63,13 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={plusJakartaSans.variable}
+      className={`${geist.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-dvh bg-canvas text-ink antialiased">
+      <body className="min-h-dvh bg-[var(--bg-canvas)] font-sans text-[var(--text-primary)] antialiased">
         {children}
       </body>
     </html>

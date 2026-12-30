@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Open-source college dashboard for timetable, syllabus, emails, deadlines, to-do, exams, and GitHub activity.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f5f7fa",
-    theme_color: "#22508a",
+    background_color: "#09090B",
+    theme_color: "#09090B",
     icons: [
       {
         src: "/icon.svg",

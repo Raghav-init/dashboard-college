@@ -43,15 +43,19 @@ function ApiKeyRow({
   encryptionConfigured: boolean;
 }) {
   const meta = API_KEY_PROVIDER_META[provider];
+  const { showToast } = useToast();
   const [state, formAction, isSaving] = useActionState(
-    saveApiKeyAction,
+    async (prev: ActionResult, formData: FormData) => {
+      const res = await saveApiKeyAction(prev, formData);
+      if (res.ok) showToast(res.message ?? `${meta.name} saved.`, "ok");
+      else if (res.error) showToast(res.error, "error");
+      return res;
+    },
     initialResult,
   );
-  const { showToast } = useToast();
   const [inputValue, setInputValue] = useState("");
   const [copiedInput, setCopiedInput] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [deleteMessage, setDeleteMessage] = useState<string | null>(null);
   const [isDeleting, startDelete] = useTransition();
 
   const handleCopyEntered = async () => {
@@ -63,25 +67,25 @@ function ApiKeyRow({
       showToast(`${meta.name} copied.`, "ok");
       window.setTimeout(() => setCopiedInput(false), 1800);
     } catch {
-      setDeleteError("Could not copy automatically. Copy the key manually.");
+      setDeleteError("Could not copy automatically.");
       showToast("Could not copy automatically.", "error");
     }
   };
 
   return (
-    <div className="space-y-3 rounded-lg border border-line bg-canvas/50 p-4">
+    <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/40 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-1">
-          <p className="text-sm font-medium text-ink">{meta.name}</p>
-          <p className="text-xs leading-relaxed text-ink-muted">
-            {meta.description}
+          <p className="text-[14px] font-semibold text-[var(--text-primary)]">
+            {meta.name}
           </p>
-          <p className="text-xs text-ink-muted">
+          <p className="type-t4 text-xs">{meta.description}</p>
+          <p className="text-xs text-[var(--text-muted)]">
             <a
               href={meta.keyUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-accent underline-offset-2 hover:text-accent-hover hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[var(--accent)] underline-offset-2 hover:underline"
             >
               <span>{meta.keyUrlLabel}</span>
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -90,9 +94,7 @@ function ApiKeyRow({
           </p>
         </div>
         {saved ? (
-          <Badge variant="ok" className="tabular-nums">
-            Saved (••••{saved.last4})
-          </Badge>
+          <Badge variant="ok">••••{saved.last4}</Badge>
         ) : (
           <Badge variant="neutral">Not added</Badge>
         )}
@@ -118,7 +120,7 @@ function ApiKeyRow({
           spellCheck={false}
           value={inputValue}
           onChange={(event) => setInputValue(event.target.value)}
-          placeholder={saved ? "Paste a new key to replace…" : `${meta.placeholder}…`}
+          placeholder={saved ? "Paste new key to replace…" : `${meta.placeholder}…`}
           disabled={!encryptionConfigured || isSaving || isDeleting}
           required
         />
@@ -127,12 +129,16 @@ function ApiKeyRow({
             <Button
               type="button"
               variant="outline"
+              size="sm"
               aria-label={`Copy entered ${meta.name}`}
               onClick={() => void handleCopyEntered()}
               disabled={isSaving || isDeleting}
             >
               {copiedInput ? (
-                <Check className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
+                <Check
+                  className="h-3.5 w-3.5 text-emerald-500"
+                  aria-hidden="true"
+                />
               ) : (
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
               )}
@@ -141,16 +147,20 @@ function ApiKeyRow({
           ) : null}
           <Button
             type="submit"
+            size="sm"
+            variant={saved ? "outline" : "default"}
             disabled={!encryptionConfigured || isSaving || isDeleting}
           >
-            {isSaving ? "Saving…" : saved ? "Replace key" : "Save key"}
+            {isSaving ? "Saving…" : saved ? "Replace" : "Save key"}
           </Button>
           {saved ? (
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
+              size="icon"
               aria-label={`Delete saved ${meta.name}`}
               disabled={isSaving || isDeleting}
+              className="text-[var(--text-muted)] hover:text-rose-600 dark:hover:text-rose-400"
               onClick={() => {
                 if (
                   typeof window !== "undefined" &&
@@ -159,42 +169,31 @@ function ApiKeyRow({
                   return;
                 }
                 setDeleteError(null);
-                setDeleteMessage(null);
                 startDelete(async () => {
                   const res = await deleteApiKeyAction(provider);
                   if (!res.ok) {
                     setDeleteError(res.error ?? "Could not delete key.");
+                    showToast(res.error ?? "Could not delete key.", "error");
                   } else {
-                    setDeleteMessage(res.message ?? "Key deleted.");
+                    showToast(res.message ?? "Key deleted.", "ok");
                   }
                 });
               }}
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{isDeleting ? "Deleting…" : "Delete"}</span>
             </Button>
           ) : null}
         </div>
       </form>
 
       {state.error ? (
-        <p role="alert" aria-live="polite" className="text-xs text-danger">
+        <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
           {state.error}
         </p>
       ) : null}
-      {state.ok && state.message ? (
-        <p role="status" aria-live="polite" className="text-xs text-ok">
-          {state.message}
-        </p>
-      ) : null}
       {deleteError ? (
-        <p role="alert" aria-live="polite" className="text-xs text-danger">
+        <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
           {deleteError}
-        </p>
-      ) : null}
-      {deleteMessage ? (
-        <p role="status" aria-live="polite" className="text-xs text-ok">
-          {deleteMessage}
         </p>
       ) : null}
     </div>
@@ -205,63 +204,38 @@ export function ApiKeysSection({
   savedKeys,
   encryptionConfigured,
 }: ApiKeysSectionProps) {
-  const { showToast } = useToast();
   const byProvider = new Map(savedKeys.map((item) => [item.provider, item]));
-  const [copiedUrl, setCopiedUrl] = useState(false);
-
-  const handleCopySettingsUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopiedUrl(true);
-      showToast("Settings link copied.", "ok");
-      window.setTimeout(() => setCopiedUrl(false), 1800);
-    } catch {
-      showToast("Could not copy link.", "error");
-    }
-  };
 
   return (
     <Card>
       <CardHeader>
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-soft text-accent">
-              <KeyRound className="h-4 w-4" aria-hidden="true" />
-            </span>
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]">
+            <KeyRound className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div>
             <CardTitle>Personal API keys</CardTitle>
+            <CardDescription className="text-xs">
+              AES-256-GCM encrypted server-side; only the last 4 characters are
+              ever shown.
+            </CardDescription>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void handleCopySettingsUrl()}
-          >
-            {copiedUrl ? (
-              <Check className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
-            ) : (
-              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-            )}
-            <span>{copiedUrl ? "Link copied" : "Copy Settings link"}</span>
-          </Button>
         </div>
-        <CardDescription>
-          Keys are encrypted on the server before saving and decrypted only when
-          needed on the server. Saved keys only show their last 4 characters for
-          security—use the provider links below to create or manage a key, then
-          paste it back into this tab.
-        </CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-3">
         {!encryptionConfigured ? (
           <Alert variant="warning">
-            <p className="font-medium text-warning">
-              Server encryption key is not set
+            <p className="font-medium text-amber-700 dark:text-amber-400">
+              Server encryption key missing
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-              Add a 32-byte <code className="text-ink">ENCRYPTION_KEY</code> to{" "}
-              <code className="text-ink">.env.local</code> (and Render
-              Environment) before saving personal API keys.
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              Add a 32-byte{" "}
+              <code className="font-mono text-[var(--text-primary)]">
+                ENCRYPTION_KEY
+              </code>{" "}
+              to <code className="font-mono text-[var(--text-primary)]">.env.local</code>{" "}
+              and Render environment variables.
             </p>
           </Alert>
         ) : null}

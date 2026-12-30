@@ -25,6 +25,9 @@ interface TimetableUploadCardProps {
   hasGeminiKey: boolean;
   hasGroqKey: boolean;
   existingCount: number;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideHeaderToggle?: boolean;
 }
 
 const MAX_FILES = 6;
@@ -50,9 +53,18 @@ export function TimetableUploadCard({
   hasGeminiKey,
   hasGroqKey,
   existingCount,
+  open,
+  onOpenChange,
+  hideHeaderToggle = false,
 }: TimetableUploadCardProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isOpen = open ?? internalOpen;
+  const setIsOpen = (next: boolean | ((prev: boolean) => boolean)) => {
+    const resolved = typeof next === "function" ? next(isOpen) : next;
+    setInternalOpen(resolved);
+    onOpenChange?.(resolved);
+  };
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [pastedText, setPastedText] = useState("");
   const [previewRows, setPreviewRows] = useState<TimetableEntryInput[] | null>(
@@ -171,18 +183,22 @@ export function TimetableUploadCard({
 
   const showPanel = isOpen || previewRows !== null;
 
+  if (hideHeaderToggle && !showPanel) {
+    return null;
+  }
+
   return (
     <Card>
       <CardHeader className={showPanel ? "pb-3" : "p-4 sm:p-5"}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
               <Upload className="h-4 w-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <CardTitle>Upload timetable</CardTitle>
               {!showPanel ? (
-                <p className="text-xs text-ink-muted">
+                <p className="text-xs text-[var(--text-muted)]">
                   Add PDF, images, or pasted text when your schedule changes.
                 </p>
               ) : null}
@@ -191,16 +207,16 @@ export function TimetableUploadCard({
           <div className="flex shrink-0 flex-wrap items-center gap-2">
             {showPanel ? (
               hasGeminiKey ? (
-                <Badge variant="ok">Gemini key ready</Badge>
+                <Badge variant="ok">Gemini ready</Badge>
               ) : hasGroqKey ? (
-                <Badge variant="warning">Groq text-only ready</Badge>
+                <Badge variant="warning">Groq text-only</Badge>
               ) : (
                 <Badge variant="neutral">No AI key saved</Badge>
               )
             ) : null}
             <Button
               type="button"
-              variant={showPanel ? "outline" : "default"}
+              variant="outline"
               size="sm"
               aria-expanded={showPanel}
               onClick={() => setIsOpen((prev) => !prev)}

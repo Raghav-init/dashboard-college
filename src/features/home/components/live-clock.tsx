@@ -1,45 +1,36 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  formatDayDateLabel,
+  formatTimezoneLabel,
+  getTimeOfDayGreeting,
+} from "@/lib/display-format";
 
 interface LiveClockProps {
   timezone: string | null;
-  locationLabel: string | null;
+  locationLabel?: string | null;
 }
 
-function safeFormatTime(now: Date, timezone: string | null) {
+function formatClockTime(now: Date, timezone: string | null): string {
+  const canonical = timezone === "Asia/Calcutta" ? "Asia/Kolkata" : timezone?.trim() || undefined;
   const options: Intl.DateTimeFormatOptions = {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
+    hour12: true,
   };
-  const dateOptions: Intl.DateTimeFormatOptions = {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  };
-
   try {
-    const tz = timezone?.trim() || undefined;
-    return {
-      time: new Intl.DateTimeFormat(undefined, {
-        ...options,
-        timeZone: tz,
-      }).format(now),
-      date: new Intl.DateTimeFormat(undefined, {
-        ...dateOptions,
-        timeZone: tz,
-      }).format(now),
-    };
+    return new Intl.DateTimeFormat("en-US", {
+      ...options,
+      timeZone: canonical,
+    }).format(now);
   } catch {
-    return {
-      time: new Intl.DateTimeFormat(undefined, options).format(now),
-      date: new Intl.DateTimeFormat(undefined, dateOptions).format(now),
-    };
+    return new Intl.DateTimeFormat("en-US", options).format(now);
   }
 }
 
-export function LiveClock({ timezone, locationLabel }: LiveClockProps) {
+export function HomeHeaderGreeting({ timezone, locationLabel }: LiveClockProps) {
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -49,43 +40,46 @@ export function LiveClock({ timezone, locationLabel }: LiveClockProps) {
     return () => window.clearInterval(timer);
   }, []);
 
+  const tzShort = formatTimezoneLabel(timezone, "short");
   const cleanCity = locationLabel?.trim() || null;
 
-  if (!now) {
-    return (
-      <div
-        className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 rounded-xl border border-line bg-surface px-3.5 py-2.5 sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-right"
-        aria-live="off"
-      >
-        <p className="text-lg font-semibold tracking-tight text-ink tabular-nums sm:text-2xl">
-          --:--:--
-        </p>
-        <p className="min-w-0 truncate text-xs text-ink-muted">
-          {cleanCity ? cleanCity : "Loading local time…"}
+  return (
+    <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+      <div className="space-y-1">
+        <h1 className="type-t2">
+          {now ? getTimeOfDayGreeting(now, timezone) : "Welcome back"}
+        </h1>
+        <p className="type-t4">
+          {now ? (
+            <>
+              {formatDayDateLabel(now, timezone)}
+              <span className="mx-1.5 text-[var(--text-muted)]">·</span>
+              <span className="font-mono text-xs text-[var(--text-muted)]">
+                {tzShort}
+              </span>
+              {cleanCity ? (
+                <>
+                  <span className="mx-1.5 text-[var(--text-muted)]">·</span>
+                  <span className="text-[var(--text-muted)]">{cleanCity}</span>
+                </>
+              ) : null}
+            </>
+          ) : (
+            cleanCity ?? "Loading local date…"
+          )}
         </p>
       </div>
-    );
-  }
 
-  const formatted = safeFormatTime(now, timezone);
-
-  return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 rounded-xl border border-line bg-surface px-3.5 py-2.5 sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-right">
-      <p
-        translate="no"
-        className="shrink-0 text-lg font-semibold tracking-tight text-ink tabular-nums sm:text-2xl"
-      >
-        {formatted.time}
-      </p>
-      <p className="min-w-0 text-xs text-ink-muted sm:truncate">
-        {formatted.date}
-        {cleanCity ? (
-          <>
-            {" "}
-            <span className="text-ink-muted/85">({cleanCity})</span>
-          </>
-        ) : null}
-      </p>
-    </div>
+      <div className="flex items-baseline justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3.5 py-2 sm:block sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:text-right">
+        <p translate="no" className="type-t1 font-mono">
+          {now ? formatClockTime(now, timezone) : "--:--:--"}
+        </p>
+        <p className="type-t6 text-[var(--text-muted)] sm:mt-1">{tzShort}</p>
+      </div>
+    </section>
   );
+}
+
+export function LiveClock({ timezone, locationLabel }: LiveClockProps) {
+  return <HomeHeaderGreeting timezone={timezone} locationLabel={locationLabel} />;
 }

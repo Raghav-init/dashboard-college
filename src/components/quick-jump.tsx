@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlarmClock,
@@ -12,49 +12,109 @@ import {
   GitBranch,
   Home,
   Mail,
+  Monitor,
+  Moon,
   Search,
   Settings,
   ShieldCheck,
+  Sun,
   X,
 } from "lucide-react";
+import type { QuickJumpSearchItem } from "@/features/shell/types";
+import { setThemeMode, type ThemeMode } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
-const JUMP_ITEMS = [
-  { href: "/", label: "Home", note: "Overview, live class, and weather", icon: Home },
-  { href: "/timetable", label: "Timetable", note: "Today and full week classes", icon: CalendarDays },
-  { href: "/syllabus", label: "Syllabus", note: "Theory chapters and checklists", icon: BookOpenCheck },
-  { href: "/mails", label: "Mails", note: "Sorted inbox and filter rules", icon: Mail },
-  { href: "/deadlines", label: "Deadlines", note: "All due dates by source and tab", icon: AlarmClock },
-  { href: "/todo", label: "To-do", note: "Personal tasks and priorities", icon: CheckSquare },
-  { href: "/exams", label: "Exams", note: "Countdowns and syllabus progress", icon: CalendarClock },
-  { href: "/github", label: "GitHub", note: "Repos, commits, issues, and PRs", icon: GitBranch },
-  { href: "/settings", label: "Settings", note: "API keys, city, timezone, sync", icon: Settings },
-  { href: "/privacy", label: "Privacy", note: "Data policy and account deletion", icon: ShieldCheck },
-] as const;
+interface CommandEntry {
+  id: string;
+  group: "Pages" | "Deadlines" | "Recent mails" | "Theme";
+  label: string;
+  note: string;
+  icon: typeof Home;
+  href?: string;
+  themeMode?: ThemeMode;
+}
+
+const PAGE_ENTRIES: CommandEntry[] = [
+  { id: "page-home", group: "Pages", href: "/", label: "Home", note: "Overview, next class, and weather", icon: Home },
+  { id: "page-timetable", group: "Pages", href: "/timetable", label: "Timetable", note: "Today and full week classes", icon: CalendarDays },
+  { id: "page-syllabus", group: "Pages", href: "/syllabus", label: "Syllabus", note: "Theory chapters and checklists", icon: BookOpenCheck },
+  { id: "page-mails", group: "Pages", href: "/mails", label: "Mails", note: "Sorted inbox and filter rules", icon: Mail },
+  { id: "page-deadlines", group: "Pages", href: "/deadlines", label: "Deadlines", note: "All due dates by source and tab", icon: AlarmClock },
+  { id: "page-todo", group: "Pages", href: "/todo", label: "To-do", note: "Personal tasks and mail deadlines", icon: CheckSquare },
+  { id: "page-exams", group: "Pages", href: "/exams", label: "Exams", note: "Countdowns and syllabus progress", icon: CalendarClock },
+  { id: "page-github", group: "Pages", href: "/github", label: "GitHub", note: "Repos, commits, issues, and PRs", icon: GitBranch },
+  { id: "page-settings", group: "Pages", href: "/settings", label: "Settings", note: "API keys, Gmail sync, location", icon: Settings },
+  { id: "page-privacy", group: "Pages", href: "/privacy", label: "Privacy", note: "Data policy and account deletion", icon: ShieldCheck },
+];
+
+const THEME_ENTRIES: CommandEntry[] = [
+  { id: "theme-light", group: "Theme", label: "Switch to Light mode", note: "Crisp Paper appearance", icon: Sun, themeMode: "light" },
+  { id: "theme-dark", group: "Theme", label: "Switch to Dark mode", note: "Obsidian appearance", icon: Moon, themeMode: "dark" },
+  { id: "theme-system", group: "Theme", label: "Use System theme", note: "Match device preference", icon: Monitor, themeMode: "system" },
+];
 
 interface QuickJumpProps {
   open: boolean;
   onClose: () => void;
+  searchItems?: QuickJumpSearchItem[];
 }
 
-export function QuickJump({ open, onClose }: QuickJumpProps) {
+export function QuickJump({ open, onClose, searchItems = [] }: QuickJumpProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const dynamicEntries = useMemo<CommandEntry[]>(() => {
+    return searchItems.map((item) => ({
+      id: item.id,
+      group: item.kind === "deadline" ? "Deadlines" : "Recent mails",
+      label: item.title,
+      note: item.subtitle,
+      icon: item.kind === "deadline" ? AlarmClock : Mail,
+      href: item.href,
+    }));
+  }, [searchItems]);
+
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    if (!normalized) return JUMP_ITEMS;
-    return JUMP_ITEMS.filter(
-      (item) =>
-        item.label.toLowerCase().includes(normalized) ||
-        item.note.toLowerCase().includes(normalized),
-    );
-  }, [query]);
+    if (!normalized) {
+      return [...PAGE_ENTRIES, ...THEME_ENTRIES];
+    }
+
+    const pool = [...PAGE_ENTRIES, ...dynamicEntries, ...THEME_ENTRIES];
+    return pool
+      .filter(
+        (item) =>
+          item.label.toLowerCase().includes(normalized) ||
+          item.note.toLowerCase().includes(normalized) ||
+          item.group.toLowerCase().includes(normalized),
+      )
+      .slice(0, 18);
+  }, [dynamicEntries, query]);
 
   const safeIndex =
     filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
+
+  const closePalette = useCallback(() => {
+    setQuery("");
+    setActiveIndex(0);
+    onClose();
+  }, [onClose]);
+
+  const runEntry = useCallback(
+    (entry: CommandEntry) => {
+      closePalette();
+      if (entry.themeMode) {
+        setThemeMode(entry.themeMode);
+        return;
+      }
+      if (entry.href) {
+        router.push(entry.href);
+      }
+    },
+    [closePalette, router],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -65,7 +125,7 @@ export function QuickJump({ open, onClose }: QuickJumpProps) {
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose();
+        closePalette();
       } else if (event.key === "ArrowDown") {
         event.preventDefault();
         setActiveIndex((prev) =>
@@ -80,46 +140,48 @@ export function QuickJump({ open, onClose }: QuickJumpProps) {
         );
       } else if (event.key === "Enter" && filtered[safeIndex]) {
         event.preventDefault();
-        const target = filtered[safeIndex].href;
-        setQuery("");
-        setActiveIndex(0);
-        onClose();
-        router.push(target);
+        runEntry(filtered[safeIndex]);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [filtered, onClose, open, router, safeIndex]);
+  }, [closePalette, filtered, open, runEntry, safeIndex]);
 
   if (!open) return null;
+
+  const grouped: Array<{ group: CommandEntry["group"]; items: Array<{ entry: CommandEntry; flatIndex: number }> }> = [];
+  filtered.forEach((entry, flatIndex) => {
+    const existing = grouped.find((g) => g.group === entry.group);
+    if (existing) {
+      existing.items.push({ entry, flatIndex });
+    } else {
+      grouped.push({ group: entry.group, items: [{ entry, flatIndex }] });
+    }
+  });
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center px-3 pt-[10dvh] sm:pt-[14dvh]">
       <button
         type="button"
-        aria-label="Close quick jump"
-        onClick={() => {
-          setQuery("");
-          setActiveIndex(0);
-          onClose();
-        }}
-        className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
+        aria-label="Close command palette"
+        onClick={closePalette}
+        className="fixed inset-0 bg-black/50 backdrop-blur-md"
       />
 
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Quick jump"
-        className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-line-strong bg-surface shadow-2xl dark:shadow-black/60"
+        aria-label="Command palette"
+        className="relative z-10 w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--border-hover)] bg-[var(--bg-surface)]/95 shadow-2xl backdrop-blur-md dark:shadow-black/70"
       >
-        <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
+        <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-4 py-3">
           <Search
-            className="h-4 w-4 shrink-0 text-ink-muted"
+            className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
             aria-hidden="true"
           />
           <label htmlFor="quick-jump-input" className="sr-only">
-            Jump to a section
+            Jump to pages, search emails, deadlines, or switch theme
           </label>
           <input
             ref={inputRef}
@@ -132,82 +194,88 @@ export function QuickJump({ open, onClose }: QuickJumpProps) {
               setQuery(event.target.value);
               setActiveIndex(0);
             }}
-            placeholder="Jump to a section…"
-            className="w-full min-w-0 bg-transparent text-sm text-ink placeholder:text-ink-muted/75 focus-visible:outline-none"
+            placeholder="Search pages, emails, deadlines, or theme…"
+            className="w-full min-w-0 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus-visible:outline-none"
           />
+          <kbd className="hidden rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[var(--text-muted)] sm:inline">
+            Esc
+          </kbd>
           <button
             type="button"
-            aria-label="Close quick jump"
-            onClick={() => {
-              setQuery("");
-              setActiveIndex(0);
-              onClose();
-            }}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            aria-label="Close command palette"
+            onClick={closePalette}
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        <ul className="max-h-[min(22rem,55dvh)] overflow-y-auto overscroll-contain p-2">
+        <div className="max-h-[min(24rem,58dvh)] overflow-y-auto overscroll-contain p-2">
           {filtered.length === 0 ? (
-            <li className="px-3 py-6 text-center text-sm text-ink-muted">
-              No matching sections.
-            </li>
+            <p className="px-3 py-8 text-center text-[13px] text-[var(--text-muted)]">
+              No matches for &ldquo;{query.trim()}&rdquo;.
+            </p>
           ) : (
-            filtered.map((item, idx) => {
-              const Icon = item.icon;
-              const isSelected = idx === safeIndex;
-              return (
-                <li key={item.href}>
-                  <button
-                    type="button"
-                    onMouseEnter={() => setActiveIndex(idx)}
-                    onClick={() => {
-                      setQuery("");
-                      setActiveIndex(0);
-                      onClose();
-                      router.push(item.href);
-                    }}
-                    className={cn(
-                      "flex min-h-[44px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-                      isSelected
-                        ? "bg-accent-soft text-ink"
-                        : "text-ink hover:bg-surface-muted",
-                    )}
-                  >
-                    <span className="flex min-w-0 items-center gap-3">
-                      <span
-                        className={cn(
-                          "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-                          isSelected
-                            ? "bg-accent-solid text-white"
-                            : "bg-surface-muted text-ink-muted",
-                        )}
-                      >
-                        <Icon className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block truncate text-sm font-medium text-ink">
-                          {item.label}
-                        </span>
-                        <span className="block truncate text-xs text-ink-muted">
-                          {item.note}
-                        </span>
-                      </span>
-                    </span>
-                    {isSelected ? (
-                      <CornerDownLeft
-                        className="hidden h-3.5 w-3.5 shrink-0 text-accent sm:block"
-                        aria-hidden="true"
-                      />
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })
+            grouped.map((section) => (
+              <div key={section.group} className="mb-2 last:mb-0">
+                <p className="type-t5 px-2.5 py-1.5">{section.group}</p>
+                <ul className="space-y-0.5">
+                  {section.items.map(({ entry, flatIndex }) => {
+                    const Icon = entry.icon;
+                    const isSelected = flatIndex === safeIndex;
+                    return (
+                      <li key={entry.id}>
+                        <button
+                          type="button"
+                          onMouseEnter={() => setActiveIndex(flatIndex)}
+                          onClick={() => runEntry(entry)}
+                          className={cn(
+                            "flex min-h-[42px] w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]",
+                            isSelected
+                              ? "bg-[var(--accent-soft)] text-[var(--text-primary)]"
+                              : "text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]",
+                          )}
+                        >
+                          <span className="flex min-w-0 items-center gap-2.5">
+                            <span
+                              className={cn(
+                                "flex h-7 w-7 shrink-0 items-center justify-center rounded-md border",
+                                isSelected
+                                  ? "border-[var(--accent)]/30 bg-[var(--accent)] text-white"
+                                  : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]",
+                              )}
+                            >
+                              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                            </span>
+                            <span className="min-w-0">
+                              <span className="block truncate text-[13px] font-medium text-[var(--text-primary)]">
+                                {entry.label}
+                              </span>
+                              <span className="block truncate text-[11px] text-[var(--text-muted)]">
+                                {entry.note}
+                              </span>
+                            </span>
+                          </span>
+                          {isSelected ? (
+                            <CornerDownLeft
+                              className="hidden h-3.5 w-3.5 shrink-0 text-[var(--accent)] sm:block"
+                              aria-hidden="true"
+                            />
+                          ) : null}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))
           )}
-        </ul>
+        </div>
+
+        <div className="hidden items-center justify-between border-t border-[var(--border-subtle)] px-4 py-2 font-mono text-[11px] text-[var(--text-muted)] sm:flex">
+          <span>↑↓ Navigate · Enter Select · Esc Close</span>
+          <span>Ctrl K</span>
+        </div>
       </div>
     </div>
   );

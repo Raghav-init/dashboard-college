@@ -16,39 +16,45 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-screen bg-canvas">
-      <header className="border-b border-line bg-surface">
+    <div className="relative min-h-dvh bg-[var(--bg-canvas)]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+      >
+        <div className="canvas-ambient absolute inset-0" />
+        <div className="canvas-dots absolute inset-0" />
+      </div>
+
+      <header className="pt-safe sticky top-0 z-20 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/85 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 rounded-md font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex items-center gap-2.5 rounded-md font-semibold tracking-tight text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-solid text-white">
-              <LayoutGrid className="h-4 w-4" aria-hidden="true" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--cta-primary-bg)] text-[var(--cta-primary-text)]">
+              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
             </span>
-            <span className="text-sm sm:text-base">College Dashboard</span>
+            <span className="text-sm sm:text-[15px]">College Dashboard</span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <ThemeToggle variant="icon" />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent-hover"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-hover)] hover:bg-[var(--bg-elevated)]"
             >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Back</span>
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
-        <section className="space-y-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-            Privacy policy
-          </h1>
-          <p className="text-sm text-ink-muted">
-            How College Dashboard stores, processes, and deletes your data.
+      <main className="relative z-10 mx-auto max-w-3xl space-y-6 px-4 py-10 sm:px-6">
+        <section className="space-y-1">
+          <h1 className="type-t2">Privacy policy</h1>
+          <p className="type-t4">
+            How your data is stored, processed, and deleted.
           </p>
         </section>
 
@@ -56,39 +62,37 @@ export default function PrivacyPage() {
           <CardHeader>
             <CardTitle>What data is stored</CardTitle>
             <CardDescription>
-              Every record belongs only to your user ID and is isolated with
-              Postgres Row Level Security (RLS).
+              Every record is scoped to your user ID with Postgres Row Level
+              Security (RLS).
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-ink-muted">
+            <ul className="list-disc space-y-2 pl-5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
               <li>
-                Your Google account&apos;s basic profile and email address
-                (used only to sign you in—no Gmail access is requested during
-                login).
+                Your Google basic profile and email address (no Gmail access is
+                requested during sign-in).
               </li>
               <li>
-                Dashboard alerts and preferences you save, such as your weather
-                location.
+                Dashboard alerts and saved preferences such as weather location
+                and timezone.
               </li>
               <li>
-                Your personal Gemini, Groq, and GitHub keys, encrypted on the
-                server (AES-256-GCM) before storage. The browser only ever sees
-                the last 4 characters.
+                Personal Gemini, Groq, and GitHub keys, encrypted server-side
+                with AES-256-GCM. Only the last 4 characters are shown in the
+                browser.
               </li>
               <li>
-                A one-way SHA-256 hash of your personal Gmail sync token (the
-                raw token is shown only once and never stored).
+                A one-way SHA-256 hash of your Gmail sync token and project API
+                keys (raw tokens are shown once on creation).
               </li>
               <li>
-                In later stages: timetable entries, syllabus checklists, synced
-                email metadata/content (including direct Gmail links with{" "}
-                <code translate="no" className="text-ink">
+                Timetable entries, syllabus checklists, synced email metadata
+                and summaries (including direct Gmail links with{" "}
+                <code translate="no" className="font-mono text-[var(--text-primary)]">
                   ?authuser=
-                </code>{" "}
-                so links open the right mailbox when multiple Google accounts
-                are signed in), to-do items, exam dates, and files you choose
-                to upload.
+                </code>
+                ), to-do items, exam dates, and uploaded documents processed
+                for extraction.
               </li>
             </ul>
           </CardContent>
@@ -98,18 +102,17 @@ export default function PrivacyPage() {
           <CardHeader>
             <CardTitle>AI providers and third-party services</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm leading-relaxed text-ink-muted">
+          <CardContent className="space-y-2 text-[13px] leading-relaxed text-[var(--text-secondary)]">
             <p>
-              When AI features are used (sorting emails or reading uploaded
-              timetables/syllabi), the submitted content is sent to{" "}
-              <strong className="text-ink">Google Gemini</strong> (or{" "}
-              <strong className="text-ink">Groq</strong> as backup) using{" "}
-              <strong className="text-ink">your own API key</strong>. The app
-              never falls back to the site owner&apos;s keys.
+              AI features send submitted content to{" "}
+              <strong className="text-[var(--text-primary)]">Google Gemini</strong>{" "}
+              (or <strong className="text-[var(--text-primary)]">Groq</strong> as
+              backup) using <strong className="text-[var(--text-primary)]">your own API key</strong>.
+              The app never falls back to the site owner&apos;s keys.
             </p>
             <p>
-              Before sending email text to an AI provider, phone numbers and
-              roll numbers are removed, and OTP or password emails are skipped.
+              Phone numbers and roll numbers are scrubbed before email text is
+              sent to AI, and OTP or password emails are skipped.
             </p>
           </CardContent>
         </Card>
@@ -118,17 +121,13 @@ export default function PrivacyPage() {
           <CardHeader>
             <CardTitle>Who manages the database</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm leading-relaxed text-ink-muted">
+          <CardContent className="space-y-2 text-[13px] leading-relaxed text-[var(--text-secondary)]">
             <p>
-              If you use a hosted copy of this app, the{" "}
-              <strong className="text-ink">site owner</strong> manages the
-              hosting server and the Supabase database where accounts and
-              encrypted keys live.
-            </p>
-            <p>
-              Because this project is open source (MIT License), you can also
-              fork the repository and host your own instance using your own
-              Supabase project, Google OAuth client, and encryption key.
+              On a hosted instance, the{" "}
+              <strong className="text-[var(--text-primary)]">site owner</strong>{" "}
+              manages the hosting server and Supabase database. Because this
+              project is MIT open source, you can fork and self-host with your
+              own Supabase project and encryption key.
             </p>
           </CardContent>
         </Card>
@@ -137,16 +136,15 @@ export default function PrivacyPage() {
           <CardHeader>
             <CardTitle>Deleting your account and data</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2 text-sm leading-relaxed text-ink-muted">
+          <CardContent className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
             <p>
-              You can replace or delete your API keys, revoke your Gmail sync
-              token, or permanently delete your entire account and all stored
-              data anytime from the{" "}
+              Replace or delete keys, revoke sync tokens, or permanently delete
+              your entire account and all stored data inside{" "}
               <Link
-                href="/settings"
-                className="font-medium text-accent underline-offset-2 hover:underline"
+                href="/settings?tab=account"
+                className="font-medium text-[var(--accent)] underline-offset-2 hover:underline"
               >
-                Settings page
+                Settings → Account
               </Link>
               .
             </p>

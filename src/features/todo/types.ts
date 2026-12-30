@@ -19,6 +19,7 @@ export interface MailDeadlineItem {
   deadline_date: string;
   gmail_url: string | null;
   course_code: string | null;
+  is_read?: boolean;
 }
 
 export interface TodoPageData {

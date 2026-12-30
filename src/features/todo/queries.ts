@@ -34,7 +34,7 @@ export const loadTodoData = cache(async (): Promise<TodoPageData> => {
       .limit(300),
     supabase
       .from("emails")
-      .select("id, subject, summary, deadline_date, gmail_url, course_code")
+      .select("id, subject, summary, deadline_date, gmail_url, course_code, is_read")
       .not("deadline_date", "is", null)
       .eq("is_hidden", false)
       .order("deadline_date", { ascending: true })
@@ -73,10 +73,25 @@ export const loadTodoData = cache(async (): Promise<TodoPageData> => {
         settingsRes.data?.mail_filter_prompt as string | null | undefined,
       );
 
-  const mailDeadlines = (
-    mailRes.error ? [] : mailRes.data ?? []
-  ).map((row) => ({
-    ...(row as MailDeadlineItem),
+  let rawMails: MailDeadlineItem[] = mailRes.error
+    ? []
+    : ((mailRes.data ?? []) as MailDeadlineItem[]);
+
+  if (mailRes.error) {
+    const legacyMailRes = await supabase
+      .from("emails")
+      .select("id, subject, summary, deadline_date, gmail_url, course_code")
+      .not("deadline_date", "is", null)
+      .eq("is_hidden", false)
+      .order("deadline_date", { ascending: true })
+      .limit(100);
+    if (!legacyMailRes.error) {
+      rawMails = (legacyMailRes.data ?? []) as MailDeadlineItem[];
+    }
+  }
+
+  const mailDeadlines = rawMails.map((row) => ({
+    ...row,
     gmail_url: getSafeGmailUrl(
       (row.gmail_url as string | null | undefined) ?? null,
       gmailAccountIndex,
