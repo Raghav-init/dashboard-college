@@ -1,0 +1,1513 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>College Dashboard — Visual UI Mockup</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f5f7fa;
+      --surface: #ffffff;
+      --surface-muted: #edf1f6;
+      --ink: #141d26;
+      --ink-muted: #556272;
+      --line: #d8dfe8;
+      --line-strong: #c0cbd8;
+      --accent: #22508a;
+      --accent-solid: #22508a;
+      --accent-soft: #e8eff8;
+      --ok: #15803d;
+      --ok-soft: #ecfdf3;
+      --warning: #b45309;
+      --warning-soft: #fff7e6;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --shadow: 0 1px 2px rgba(20, 29, 38, 0.05);
+      --pop-shadow: 0 14px 32px rgba(20, 29, 38, 0.14);
+      --radius-2xl: 16px;
+      --radius-xl: 12px;
+      --radius-lg: 8px;
+      --radius-md: 6px;
+    }
+
+    html.dark {
+      color-scheme: dark;
+      --canvas: #0c1118;
+      --surface: #121923;
+      --surface-muted: #182230;
+      --ink: #e9eef5;
+      --ink-muted: #98a6b8;
+      --line: #263345;
+      --line-strong: #394960;
+      --accent: #74abf8;
+      --accent-solid: #255db0;
+      --accent-soft: #192c46;
+      --ok: #4ade80;
+      --ok-soft: #12291c;
+      --warning: #fbbf24;
+      --warning-soft: #2e2410;
+      --danger: #f87171;
+      --danger-soft: #311719;
+      --shadow: none;
+      --pop-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; border-color: var(--line); }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, Segoe UI, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Mockup Toolbar (not part of app) */
+    .mockup-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px dashed var(--line-strong);
+      font-size: 12px;
+    }
+    .mockup-bar .group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .mockup-label {
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+    .m-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .m-btn:hover { background: var(--surface-muted); color: var(--ink); }
+    .m-btn.active {
+      background: var(--accent-solid);
+      border-color: var(--accent-solid);
+      color: #fff;
+    }
+
+    /* Stage Wrapper */
+    .stage {
+      padding: 20px 16px 40px;
+      display: flex;
+      justify-content: center;
+    }
+    .frame {
+      width: 100%;
+      max-width: 1440px;
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--canvas);
+      box-shadow: var(--pop-shadow);
+      transition: max-width 200ms ease;
+    }
+    .frame.mobile {
+      max-width: 390px;
+      border-radius: 28px;
+      border: 6px solid #1e293b;
+    }
+
+    /* App Shell */
+    .app-header {
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 8px;
+      position: relative;
+    }
+    .frame.mobile .app-header { padding: 0 12px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent-solid);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .frame.mobile .brand-mark { display: none; }
+    .brand-long { display: inline; }
+    .brand-short { display: none; }
+    .frame.mobile .brand-long { display: none; }
+    .frame.mobile .brand-short { display: inline; font-size: 14px; }
+
+    .menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .frame.mobile .menu-btn { display: inline-flex; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .frame.mobile .header-right { gap: 6px; }
+    .user-email {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .frame.mobile .user-email { display: none; }
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .icon-btn:hover { background: var(--surface-muted); color: var(--ink); }
+    .bell-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--warning);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      box-shadow: 0 0 0 2px var(--surface);
+      font-variant-numeric: tabular-nums;
+    }
+    html.dark .bell-dot { color: #121923; }
+    .signout-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .frame.mobile .signout-btn span { display: none; }
+    .frame.mobile .signout-btn { padding: 0 10px; }
+
+    /* Alerts popover */
+    .popover {
+      position: absolute;
+      top: 52px;
+      right: 16px;
+      width: 340px;
+      max-width: calc(100% - 24px);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      box-shadow: var(--pop-shadow);
+      z-index: 50;
+      display: none;
+    }
+    .popover.open { display: block; }
+    .popover-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .popover-bd { padding: 12px; }
+
+    /* Body shell */
+    .app-body { display: flex; min-height: 620px; }
+    .sidebar {
+      width: 224px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .frame.mobile .sidebar { display: none; }
+    .jump-btn {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--canvas);
+      color: var(--ink-muted);
+      border-radius: 8px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .kbd {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 3px; margin-top: 10px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-item:hover { background: var(--surface-muted); color: var(--ink); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .side-bottom { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 3px; }
+    .mit { font-size: 11px; color: var(--ink-muted); padding: 8px 12px 0; opacity: 0.75; }
+
+    /* Main */
+    .main {
+      flex: 1;
+      min-width: 0;
+      max-width: 1024px;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
+    }
+    .frame.mobile .main { padding: 18px 16px 28px; }
+
+    /* Bottom nav (phone only) */
+    .bottom-nav {
+      display: none;
+      height: 64px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .frame.mobile .bottom-nav { display: grid; }
+    .b-item {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .b-item.active { color: var(--accent); font-weight: 600; }
+
+    /* Shared UI primitives */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+    }
+    .frame.mobile h1 { font-size: 24px; }
+    .sub { margin: 4px 0 0; font-size: 13px; color: var(--ink-muted); }
+    .sec-title { margin: 22px 0 10px; font-size: 13px; font-weight: 700; color: var(--ink); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .frame.mobile .card { padding: 14px; }
+    .card-2xl {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-2xl);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row-between {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .btn {
+      border: 1px solid transparent;
+      background: var(--accent-solid);
+      color: #fff;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .btn-danger { background: var(--danger); }
+    .btn-sm { height: 30px; padding: 0 10px; border-radius: 6px; font-size: 11px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .b-neutral { background: var(--surface-muted); color: var(--ink-muted); border-color: var(--line); }
+    .b-accent { background: var(--accent-soft); color: var(--accent); }
+    .b-ok { background: var(--ok-soft); color: var(--ok); }
+    .b-warn { background: var(--warning-soft); color: var(--warning); }
+    .b-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .alert {
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      padding: 11px 13px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .a-info { background: var(--accent-soft); border-color: rgba(34, 80, 138, 0.25); }
+    .a-warn { background: var(--warning-soft); border-color: rgba(180, 83, 9, 0.3); }
+    .a-ok { background: var(--ok-soft); border-color: rgba(21, 128, 61, 0.25); }
+
+    .progress {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+    }
+    .progress > div { height: 100%; background: var(--accent-solid); border-radius: 999px; }
+    .progress.ok > div { background: var(--ok); }
+    .progress.slim { height: 6px; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    /* Home specifics */
+    .home-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .frame.mobile .home-top { flex-direction: column; align-items: stretch; }
+    .clock-box { text-align: right; font-variant-numeric: tabular-nums; }
+    .frame.mobile .clock-box {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: left;
+    }
+    .clock-time { font-size: 24px; font-weight: 700; margin: 0; }
+    .frame.mobile .clock-time { font-size: 18px; }
+    .clock-meta { font-size: 12px; color: var(--ink-muted); margin: 2px 0 0; }
+
+    .hero-grid { display: grid; grid-template-columns: 5fr 3fr 4fr; }
+    .frame.mobile .hero-grid { grid-template-columns: 1fr; }
+    .hero-cell {
+      padding: 18px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+      border-right: 1px solid var(--line);
+    }
+    .hero-cell:last-child { border-right: 0; }
+    .frame.mobile .hero-cell {
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      padding: 15px;
+    }
+    .frame.mobile .hero-cell:last-child { border-bottom: 0; }
+    .hero-stripe { border-left: 4px solid #2563eb; }
+    html.dark .hero-stripe { border-left-color: #60a5fa; }
+
+    .ws-grid { display: grid; grid-template-columns: 1fr 1fr; }
+    .frame.mobile .ws-grid { grid-template-columns: 1fr; }
+    .ws-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 18px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      min-width: 0;
+    }
+    .ws-item:hover { background: var(--surface-muted); }
+    .ws-item:nth-child(even) { border-left: 1px solid var(--line); }
+    .ws-item:nth-last-child(-n+2) { border-bottom: 0; }
+    .frame.mobile .ws-item:nth-child(even) { border-left: 0; }
+    .frame.mobile .ws-item:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .frame.mobile .grid-2 { grid-template-columns: 1fr; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .frame.mobile .tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .tab {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tab.active {
+      background: var(--accent-solid);
+      border-color: var(--accent-solid);
+      color: #fff;
+    }
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      background: var(--canvas);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .seg button.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+
+    .stripe-card {
+      border: 1px solid var(--line);
+      border-left: 4px solid #059669;
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .stripe-blue { border-left-color: #2563eb; }
+    .stripe-amber { border-left-color: #d97706; }
+
+    .exam-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .frame.mobile .exam-row { flex-direction: column; align-items: stretch; }
+    .count-tile {
+      width: 68px;
+      height: 62px;
+      border-radius: 12px;
+      border: 1px solid rgba(180, 83, 9, 0.3);
+      background: var(--warning-soft);
+      color: var(--warning);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .count-tile.accent {
+      border-color: rgba(34, 80, 138, 0.25);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .list-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .list-row:first-child { padding-top: 0; }
+    .trunc { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Standalone auth/privacy */
+    .standalone-wrap { padding: 48px 16px; display: flex; justify-content: center; }
+    .login-box { width: 100%; max-width: 380px; }
+    .privacy-box { width: 100%; max-width: 720px; }
+
+    /* Quick Jump modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 12vh 16px;
+      z-index: 200;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--pop-shadow);
+    }
+
+    /* Annotations legend */
+    .legend {
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+    .tabular { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <!-- Mockup Controls -->
+  <div class="mockup-bar" aria-label="Mockup controls">
+    <div class="group" id="screen-btns">
+      <span class="mockup-label">Screen:</span>
+      <button class="m-btn active" data-screen="home">Home</button>
+      <button class="m-btn" data-screen="timetable">Timetable</button>
+      <button class="m-btn" data-screen="syllabus">Syllabus</button>
+      <button class="m-btn" data-screen="mails">Mails</button>
+      <button class="m-btn" data-screen="deadlines">Deadlines</button>
+      <button class="m-btn" data-screen="todo">To-do</button>
+      <button class="m-btn" data-screen="exams">Exams</button>
+      <button class="m-btn" data-screen="github">GitHub</button>
+      <button class="m-btn" data-screen="settings">Settings</button>
+      <button class="m-btn" data-screen="login">Login</button>
+      <button class="m-btn" data-screen="privacy">Privacy</button>
+    </div>
+    <div class="group">
+      <button class="m-btn active" id="vp-desktop">Laptop 1440px</button>
+      <button class="m-btn" id="vp-mobile">Phone 390px</button>
+      <button class="m-btn" id="theme-toggle">Dark mode</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="frame" id="frame">
+      <!-- Dashboard Chrome -->
+      <div id="chrome-dashboard">
+        <header class="app-header">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <button class="menu-btn" aria-label="Open menu">≡</button>
+            <div class="brand">
+              <span class="brand-mark">▦</span>
+              <span class="brand-long">College Dashboard</span>
+              <span class="brand-short">Dashboard</span>
+            </div>
+          </div>
+
+          <div class="header-right">
+            <span class="user-email">student@example.edu</span>
+            <button class="icon-btn" id="bell-btn" aria-label="Alerts">
+              🔔
+              <span class="bell-dot">1</span>
+            </button>
+            <button class="icon-btn" id="hdr-theme" aria-label="Toggle theme">◐</button>
+            <button class="signout-btn">↪ <span>Sign out</span></button>
+          </div>
+
+          <div class="popover" id="alerts-pop" role="dialog" aria-label="Alerts">
+            <div class="popover-hd">
+              <span>Alerts <span class="badge b-warn">1 active</span></span>
+              <button class="m-btn" id="pop-close" style="padding:2px 6px;">✕</button>
+            </div>
+            <div class="popover-bd">
+              <div class="alert a-warn">
+                <strong>AI limit reached</strong><br/>
+                <span style="color:var(--ink-muted)">Unprocessed emails remain unlabeled in Gmail and will retry on the next sync.</span>
+                <div style="margin-top:8px;">
+                  <button class="btn btn-outline btn-sm">✓ Mark resolved</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div class="app-body">
+          <aside class="sidebar">
+            <div>
+              <button class="jump-btn" id="open-jump">
+                <span>🔍 Quick jump…</span>
+                <span class="kbd">Ctrl K</span>
+              </button>
+              <nav class="nav-list" id="side-nav"></nav>
+            </div>
+            <div class="side-bottom">
+              <button class="nav-item" id="side-theme">◐ <span>Dark mode</span></button>
+              <button class="nav-item" data-nav="settings">⚙ Settings</button>
+              <button class="nav-item" data-nav="privacy">🛡 Privacy</button>
+              <div class="mit">MIT Open Source</div>
+            </div>
+          </aside>
+
+          <main class="main" id="main-content"></main>
+        </div>
+
+        <nav class="bottom-nav" aria-label="Mobile navigation">
+          <button class="b-item active" data-nav="home"><span>⌂</span><span>Home</span></button>
+          <button class="b-item" data-nav="timetable"><span>📅</span><span>Class</span></button>
+          <button class="b-item" data-nav="mails"><span>✉</span><span>Mails</span></button>
+          <button class="b-item" data-nav="deadlines"><span>⏰</span><span>Due</span></button>
+          <button class="b-item" data-nav="settings"><span>≡</span><span>More</span></button>
+        </nav>
+      </div>
+
+      <!-- Standalone Screens (Login / Privacy) -->
+      <div id="chrome-standalone" class="hidden"></div>
+    </div>
+  </div>
+
+  <p class="legend">
+    Interactive visual mockup matching <strong>docs/UI_BRIEF.md</strong> and current tokens in <strong>src/app/globals.css</strong>. Placeholder data only — no real keys or personal info.
+  </p>
+
+  <!-- Quick Jump Modal -->
+  <div class="modal-bg" id="jump-modal">
+    <div class="modal">
+      <div style="padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;">
+        <span>🔍</span>
+        <input class="input" style="border:0;padding:4px;" id="jump-input" placeholder="Jump to a section…" />
+        <button class="m-btn" id="jump-close">✕</button>
+      </div>
+      <div style="padding:8px;" id="jump-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const NAV = [
+      { id: "home", label: "Home", icon: "⌂" },
+      { id: "timetable", label: "Timetable", icon: "📅" },
+      { id: "syllabus", label: "Syllabus", icon: "📖" },
+      { id: "mails", label: "Mails", icon: "✉" },
+      { id: "deadlines", label: "Deadlines", icon: "⏰" },
+      { id: "todo", label: "To-do", icon: "☑" },
+      { id: "exams", label: "Exams", icon: "🗓" },
+      { id: "github", label: "GitHub", icon: "⎇" },
+    ];
+
+    const SCREENS = {
+      home: () => `
+        <div class="home-top">
+          <div>
+            <h1>Your desk</h1>
+            <p class="sub">Manage keys, city, and timezone in <span style="color:var(--accent);font-weight:600;">Settings</span>.</p>
+          </div>
+          <div class="clock-box">
+            <p class="clock-time">10:42:18</p>
+            <p class="clock-meta">Tuesday 29 December (Example City)</p>
+          </div>
+        </div>
+
+        <h2 class="sec-title">Right now</h2>
+        <div class="card-2xl">
+          <div class="hero-grid">
+            <div class="hero-cell hero-stripe">
+              <div class="row-between">
+                <span style="font-size:12px;color:var(--ink-muted);font-weight:600;">Current &amp; next class</span>
+                <span style="font-size:12px;color:var(--accent);font-weight:600;">Schedule ›</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge b-accent">Now</span>
+                <strong style="font-size:17px;">Algorithms</strong>
+              </div>
+              <span style="font-size:12px;color:var(--ink-muted);" class="tabular">10:00 AM – 11:00 AM, Room B-204</span>
+              <div class="progress slim"><div style="width:70%;"></div></div>
+              <div class="row-between" style="font-size:11px;color:var(--ink-muted);" class="tabular">
+                <span>70% done</span><span>18 min left</span>
+              </div>
+              <span style="font-size:12px;color:var(--ink-muted);">Next: Linear Algebra (11:15 AM – 12:15 PM)</span>
+            </div>
+
+            <div class="hero-cell">
+              <span style="font-size:12px;color:var(--ink-muted);font-weight:600;">Weather</span>
+              <div class="tabular"><strong style="font-size:18px;">24.5°C</strong> <span style="font-size:13px;color:var(--ink-muted);">Partly cloudy</span></div>
+              <span style="font-size:12px;color:var(--ink-muted);">Example City</span>
+              <span class="badge b-warn" style="width:fit-content;">60% chance of rain</span>
+            </div>
+
+            <div class="hero-cell" style="cursor:pointer;" onclick="go('deadlines')">
+              <div class="row-between">
+                <span style="font-size:12px;color:var(--ink-muted);font-weight:600;">Upcoming deadlines</span>
+                <span style="font-size:12px;color:var(--accent);font-weight:600;">View all ›</span>
+              </div>
+              <div class="list-row" style="padding:4px 0;border:0;font-size:12px;">
+                <span class="trunc"><strong>Submit Assignment 2</strong></span>
+                <span style="color:var(--ink-muted);flex-shrink:0;" class="tabular">30 Dec</span>
+              </div>
+              <div class="list-row" style="padding:4px 0;border:0;font-size:12px;">
+                <span class="trunc"><strong>Hackathon Team Form</strong></span>
+                <span style="color:var(--ink-muted);flex-shrink:0;" class="tabular">2 Jan</span>
+              </div>
+              <div class="list-row" style="padding:4px 0;border:0;font-size:12px;">
+                <span class="trunc"><strong>Algorithms Midterm</strong></span>
+                <span style="color:var(--ink-muted);flex-shrink:0;" class="tabular">8 Jan</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h2 class="sec-title">Workspace</h2>
+        <div class="card-2xl">
+          <div class="ws-grid">
+            ${[
+              ["timetable", "📅", "Timetable", "Daily classes, current lecture highlight, labs, and Saturday overrides."],
+              ["syllabus", "📖", "Syllabus", "Course chapters and subtopics tracked as a checklist with progress bars."],
+              ["mails", "✉", "Mails", "College emails sorted into tabs with event dates and deadlines."],
+              ["todo", "☑", "To-do", "Personal tasks alongside deadlines extracted from your emails."],
+              ["exams", "🗓", "Exams", "Countdown timers paired with each course's syllabus progress."],
+              ["github", "⎇", "GitHub", "Read-only view of repos, recent commits, issues, and PRs."],
+            ].map(([id, ico, t, d]) => `
+              <button class="ws-item" onclick="go('${id}')">
+                <div style="display:flex;gap:12px;align-items:flex-start;min-width:0;">
+                  <span class="icon-box">${ico}</span>
+                  <div style="min-width:0;">
+                    <div style="font-size:14px;font-weight:700;">${t}</div>
+                    <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">${d}</div>
+                  </div>
+                </div>
+                <span style="color:var(--ink-muted);">›</span>
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      `,
+
+      timetable: () => `
+        <button class="back-link" onclick="go('home')">← Back to home</button>
+        <h1>Timetable</h1>
+        <p class="sub">Your weekly classes, lab blocks, holidays, and Saturday schedule overrides.</p>
+        <div class="stack" style="margin-top:18px;">
+          <div class="card stack">
+            <div class="row-between">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span class="icon-box">📅</span>
+                <div>
+                  <div style="font-size:15px;font-weight:700;">Schedule</div>
+                  <div style="font-size:12px;color:var(--ink-muted);">Showing Tuesday (Asia/Example)</div>
+                </div>
+              </div>
+              <div class="seg"><button class="active">Today</button><button>Full week</button></div>
+            </div>
+
+            <div class="stripe-card stripe-blue">
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;" class="tabular">
+                  <span style="color:var(--ink-muted);">10:00 AM – 11:00 AM</span>
+                  <span class="badge b-accent">Now</span>
+                </div>
+                <div style="font-size:16px;font-weight:700;margin-top:4px;">Algorithms</div>
+                <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">CS201 · Room B-204 · Prof. A</div>
+                <div class="progress slim" style="margin-top:8px;max-width:260px;"><div style="width:70%;"></div></div>
+              </div>
+              <button class="m-btn" style="height:30px;">🗑</button>
+            </div>
+
+            <div class="stripe-card">
+              <div>
+                <div style="display:flex;gap:6px;font-size:12px;" class="tabular">
+                  <span style="color:var(--ink-muted);">11:15 AM – 12:15 PM</span>
+                  <span class="badge b-neutral">Up next</span>
+                </div>
+                <div style="font-size:16px;font-weight:700;margin-top:4px;">Linear Algebra</div>
+                <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">MA102 · Room C-101 · Prof. B</div>
+              </div>
+              <button class="m-btn" style="height:30px;">🗑</button>
+            </div>
+
+            <div class="stripe-card stripe-amber" style="min-height:92px;">
+              <div>
+                <div style="display:flex;gap:6px;font-size:12px;" class="tabular">
+                  <span style="color:var(--ink-muted);">2:00 PM – 4:00 PM</span>
+                  <span class="badge b-warn">Lab</span>
+                </div>
+                <div style="font-size:16px;font-weight:700;margin-top:4px;">Networks Lab</div>
+                <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">CS204L · Lab 3</div>
+              </div>
+              <button class="m-btn" style="height:30px;">🗑</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row-between">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span class="icon-box">⤒</span>
+                <div>
+                  <div style="font-size:15px;font-weight:700;">Upload timetable</div>
+                  <div style="font-size:12px;color:var(--ink-muted);">Add PDF, images, or pasted text when your schedule changes.</div>
+                </div>
+              </div>
+              <button class="btn" onclick="this.nextElementSibling?.classList.toggle('hidden')">⤒ Upload</button>
+            </div>
+            <div class="hidden" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-muted);">
+              Collapsible panel (file picker + pasted text + Extract preview).
+            </div>
+          </div>
+        </div>
+      `,
+
+      syllabus: () => `
+        <button class="back-link" onclick="go('home')">← Back to home</button>
+        <h1>Syllabus</h1>
+        <p class="sub">Track chapters and subtopics per course with progress bars and safe, tick-preserving re-uploads.</p>
+        <div class="stack" style="margin-top:18px;">
+          <div class="card stack">
+            <div class="row-between">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span class="icon-box">📖</span>
+                <strong>Overall progress</strong>
+              </div>
+              <strong class="tabular" style="font-size:14px;">62% (15/24)</strong>
+            </div>
+            <div class="progress" style="height:10px;"><div style="width:62%;"></div></div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <strong style="font-size:17px;">Algorithms</strong>
+                  <span class="badge b-neutral">CS201</span>
+                </div>
+                <div style="font-size:12px;color:var(--ink-muted);" class="tabular">6 of 10 subtopics completed (60%)</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm">⤒ Re-upload</button>
+                <button class="btn btn-outline btn-sm">Copy Markdown</button>
+              </div>
+            </div>
+            <div class="progress"><div style="width:60%;"></div></div>
+            <div style="border:1px solid var(--line);border-radius:10px;background:var(--canvas);padding:12px;">
+              <div class="row-between" style="font-size:13px;font-weight:600;">
+                <span style="color:var(--ok);text-decoration:line-through;">☑ Unit 1: Asymptotic Analysis</span>
+                <span class="tabular" style="font-size:12px;color:var(--ink-muted);">4/4</span>
+              </div>
+            </div>
+            <div style="border:1px solid var(--line);border-radius:10px;background:var(--canvas);padding:12px;">
+              <div class="row-between" style="font-size:13px;font-weight:600;">
+                <span>☐ Unit 2: Divide &amp; Conquer</span>
+                <span class="tabular" style="font-size:12px;color:var(--ink-muted);">2/6</span>
+              </div>
+              <div style="margin-top:8px;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:13px;">
+                <label><input type="checkbox" checked /> <span style="text-decoration:line-through;color:var(--ink-muted);">Merge Sort</span></label>
+                <label><input type="checkbox" checked /> <span style="text-decoration:line-through;color:var(--ink-muted);">Quick Sort</span></label>
+                <label><input type="checkbox" /> Master Theorem</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      `,
+
+      mails: () => `
+        <button class="back-link" onclick="go('home')">← Back to home</button>
+        <h1>Mails</h1>
+        <p class="sub">Sorted by content with multi-tab support, Read ticks, personal AI rules, and live cross-device sync.</p>
+        <div class="stack" style="margin-top:18px;">
+          <div class="card">
+            <div class="row-between">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span class="icon-box">✉</span>
+                <div>
+                  <strong>Gmail sync status</strong>
+                  <div style="font-size:12px;color:var(--ink-muted);">Last synced 29 Dec (6 items).</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="badge b-ok">Live sync</span>
+                <span class="badge b-ok">Sync token active</span>
+                <span class="badge b-ok">Gemini ready</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:12px 16px;">
+            <div class="row-between" style="font-size:13px;font-weight:600;">
+              <span>⚙ Filter rules (instructions for AI)</span>
+              <span style="color:var(--ink-muted);">▾</span>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab active">All (8)</button>
+            <button class="tab">Subjects (2)</button>
+            <button class="tab">Academic (2)</button>
+            <button class="tab">Club Recruitment (1)</button>
+            <button class="tab">Club Events (2)</button>
+            <button class="tab">Hackathons (1)</button>
+            <button class="tab">Placements</button>
+            <button class="tab">OD (1)</button>
+            <button class="tab">Workshops</button>
+            <button class="tab">Admin &amp; Fees</button>
+            <button class="tab">Other</button>
+            <button class="tab" style="background:var(--warning-soft);color:var(--warning);border-color:var(--warning);">Needs review (1)</button>
+            <button class="tab">Hidden (2)</button>
+          </div>
+
+          <div class="row-between" style="justify-content:flex-end;">
+            <button class="btn btn-outline btn-sm">🗑 Clean up expired</button>
+            <button class="btn btn-outline btn-sm">☑ Select</button>
+          </div>
+
+          <div class="card stack" style="gap:10px;">
+            <div class="row-between" style="align-items:flex-start;">
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <strong>Campus Hackathon Registration</strong>
+                  <span class="badge b-neutral">Club Events</span>
+                  <span class="badge b-neutral">Hackathons</span>
+                  <span class="badge b-accent">Software</span>
+                </div>
+                <div style="font-size:12px;color:var(--ink-muted);margin-top:3px;">From Events Team</div>
+                <div style="font-size:12px;margin-top:4px;">Register your 3-member team before the closing deadline.</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-outline btn-sm">↗ Gmail</button>
+                <button class="m-btn" style="height:30px;">🗑</button>
+              </div>
+            </div>
+            <div style="border-top:1px solid var(--line);padding-top:8px;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-muted);" class="tabular">
+              <label style="color:var(--ink);"><input type="checkbox" /> Read</label>
+              <span>Received 28 Dec</span>
+              <span style="color:var(--accent);font-weight:600;">Event 12 Jan 2027</span>
+              <span style="color:var(--warning);font-weight:600;">Deadline 2 Jan 2027</span>
+            </div>
+          </div>
+
+          <div class="card" style="opacity:0.6;">
+            <div class="row-between" style="align-items:flex-start;">
+              <div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <strong>CS201 Lecture Notes Uploaded</strong>
+                  <span class="badge b-neutral">Subjects</span>
+                  <span class="badge b-accent">CS201</span>
+                </div>
+                <div style="font-size:12px;color:var(--ink-muted);margin-top:3px;">Read mail stays dimmed across every tab.</div>
+              </div>
+              <button class="btn btn-outline btn-sm">↗ Gmail</button>
+            </div>
+          </div>
+        </div>
+      `,
+
+      deadlines: () => `
+        <button class="back-link" onclick="go('home')">← Back to home</button>
+        <div class="row-between">
+          <div>
+            <h1>Deadlines</h1>
+            <p class="sub">Every upcoming due date grouped separately by source and mail tab.</p>
+          </div>
+          <span class="badge b-accent">4 deadlines</span>
+        </div>
+        <div class="stack" style="margin-top:16px;">
+          <div class="tabs">
+            <button class="tab active">All sources (4)</button>
+            <button class="tab">To-do (1)</button>
+            <button class="tab">Exams (1)</button>
+            <button class="tab">Mails (2)</button>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span class="icon-box">☑</span>
+                <div><strong>To-do tasks</strong><div style="font-size:12px;color:var(--ink-muted);">Personal tasks with due dates.</div></div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;"><span class="badge b-neutral">1</span><span style="font-size:12px;color:var(--accent);font-weight:600;">Open To-do</span></div>
+            </div>
+            <div class="list-row">
+              <strong>Submit Assignment 2</strong>
+              <div style="display:flex;gap:6px;align-items:center;"><span class="badge b-danger">High</span><span class="badge b-warn">Due tomorrow</span></div>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span class="icon-box">🗓</span>
+                <div><strong>Exams</strong><div style="font-size:12px;color:var(--ink-muted);">Upcoming exam dates with syllabus progress.</div></div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;"><span class="badge b-neutral">1</span><span style="font-size:12px;color:var(--accent);font-weight:600;">Open Exams</span></div>
+            </div>
+            <div class="list-row">
+              <div>
+                <strong>Algorithms Midterm</strong>
+                <div class="progress slim" style="margin-top:6px;width:120px;"><div style="width:60%;"></div></div>
+              </div>
+              <span class="badge b-accent">In 10 days</span>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span class="icon-box">✉</span>
+                <div><strong>Mail deadlines by tab</strong><div style="font-size:12px;color:var(--ink-muted);">Due dates from synced emails, grouped by tab.</div></div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;"><span class="badge b-neutral">2</span><span style="font-size:12px;color:var(--accent);font-weight:600;">Open Mails</span></div>
+            </div>
+            <div class="grid-2">
+              <div style="border:1px solid var(--line);border-radius:12px;background:var(--canvas);padding:14px;">
+                <div class="row-between" style="border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px;">
+                  <strong style="font-size:13px;">Subjects</strong><span class="badge b-neutral">1</span>
+                </div>
+                <div style="font-size:13px;font-weight:600;">Lab Report Upload</div>
+                <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Due 31 Dec · <span style="color:var(--accent);">Open in Gmail ↗</span></div>
+              </div>
+              <div style="border:1px solid var(--line);border-radius:12px;background:var(--canvas);padding:14px;">
+                <div class="row-between" style="border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px;">
+                  <strong style="font-size:13px;">Hackathons</strong><span class="badge b-neutral">1</span>
+                </div>
+                <div style="font-size:13px;font-weight:600;">Hackathon Team Form</div>
+                <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Due 2 Jan · <span style="color:var(--accent);">Open in Gmail ↗</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `,
+
+      todo: () => `
+        <button class="back-link" onclick="go('home')">← Back to home</button>
+        <h1>To-do</h1>
+        <p class="sub">Your personal tasks plus upcoming deadlines pulled from your emails.</p>
+        <div class="stack" style="margin-top:18px;">
+          <div class="card">
+            <div class="row-between">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span class="icon-box">+</span>
+                <div><strong>Add a task</strong><div style="font-size:12px;color:var(--ink-muted);">Track personal tasks alongside email deadlines.</div></div>
+              </div>
+              <button class="btn">+ New task</button>
+            </div>
+          </div>
+
+          <div class="row-between">
+            <strong style="font-size:13px;">Your tasks</strong>
+            <div class="seg"><button class="active">Upcoming</button><button>All</button><button>Completed</button></div>
+          </div>
+
+          <div class="card row-between">
+            <label style="display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;">
+              <input type="checkbox" /> Submit Assignment 2
+              <span class="badge b-danger">High</span>
+              <span class="badge b-warn">Due tomorrow</span>
+            </label>
+            <button class="m-btn" style="height:30px;">🗑</button>
+          </div>
+        </div>
+      `,
+
+      exams: () => `
+        <button class="back-link" onclick="go('home')">← Back to home</button>
+        <h1>Exams</h1>
+        <p class="sub">Exam countdowns paired with your real syllabus progress for each course.</p>
+        <div class="stack" style="margin-top:18px;">
+          <div class="card">
+            <div class="row-between">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span class="icon-box">+</span>
+                <div>
+                  <strong>Do you have any upcoming exams?</strong>
+                  <div style="font-size:12px;color:var(--ink-muted);">Pick a theory course, date, and which chapters are coming.</div>
+                </div>
+              </div>
+              <button class="btn">+ Yes, add exam</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row-between">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span class="icon-box">⤒</span>
+                <div>
+                  <strong>Upload exam datesheet</strong>
+                  <div style="font-size:12px;color:var(--ink-muted);">Extract upcoming exam dates from PDF, images, or text.</div>
+                </div>
+              </div>
+              <button class="btn btn-outline">⤒ Upload</button>
+            </div>
+          </div>
+
+          <div class="card exam-row">
+            <div class="count-tile">
+              <span style="font-size:20px;font-weight:800;line-height:1;">5d</span>
+              <span style="font-size:10px;margin-top:3px;">left</span>
+            </div>
+            <div style="flex:1;min-width:0;" class="stack">
+              <div class="row-between">
+                <div>
+                  <strong style="font-size:16px;">Algorithms (CS201)</strong>
+                  <span class="badge b-warn" style="margin-left:6px;">5 days left</span>
+                  <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;" class="tabular">3 Jan 2027</div>
+                </div>
+                <button class="m-btn" style="height:30px;">🗑</button>
+              </div>
+              <div style="border:1px solid var(--line);border-radius:10px;background:var(--canvas);padding:10px 12px;">
+                <div class="row-between" style="font-size:12px;">
+                  <span style="color:var(--accent);font-weight:600;">Algorithms (CS201)</span>
+                  <strong class="tabular">75% (6/8)</strong>
+                </div>
+                <div style="font-size:11px;color:var(--ink-muted);margin:3px 0 6px;">Syllabus covered: Unit 1, Unit 2</div>
+                <div class="progress"><div style="width:75%;"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `,
+
+      github: () => `
+        <button class="back-link" onclick="go('home')">← Back to home</button>
+        <h1>GitHub</h1>
+        <p class="sub">Read-only view of your repositories, commits, issues, and pull requests.</p>
+        <div class="stack" style="margin-top:18px;">
+          <div class="card stack">
+            <div class="row-between">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span class="icon-box">⎇</span>
+                <div><strong>Repositories</strong><div style="font-size:12px;color:var(--ink-muted);">@example-user</div></div>
+              </div>
+              <span class="badge b-neutral">2 shown</span>
+            </div>
+            <div class="grid-2">
+              <div style="border:1px solid var(--line);border-radius:10px;background:var(--canvas);padding:12px;">
+                <strong style="color:var(--accent);font-size:13px;">college-dashboard ↗</strong>
+                <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Open-source student dashboard</div>
+                <div style="font-size:11px;color:var(--ink-muted);margin-top:6px;">TypeScript · ★ 12</div>
+              </div>
+              <div style="border:1px solid var(--line);border-radius:10px;background:var(--canvas);padding:12px;">
+                <strong style="color:var(--accent);font-size:13px;">dsa-notes ↗</strong>
+                <div style="font-size:12px;color:var(--ink-muted);margin-top:4px;">Weekly practice solutions</div>
+                <div style="font-size:11px;color:var(--ink-muted);margin-top:6px;">Python · ★ 4</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card"><strong>Open issues (1)</strong><p class="sub">Fix mobile header spacing</p></div>
+            <div class="card"><strong>Open pull requests (0)</strong><p class="sub">No open PRs.</p></div>
+          </div>
+        </div>
+      `,
+
+      settings: () => `
+        <button class="back-link" onclick="go('home')">← Back to home</button>
+        <h1>Settings</h1>
+        <p class="sub">Manage your own API keys, Gmail sync token, weather location, and account data.</p>
+        <div class="stack" style="margin-top:18px;">
+          <div class="card stack">
+            <div class="row-between">
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span class="icon-box">🔑</span>
+                <strong>Personal API keys</strong>
+              </div>
+              <button class="btn btn-outline btn-sm">Copy Settings link</button>
+            </div>
+            <div style="border:1px solid var(--line);border-radius:10px;background:var(--canvas);padding:12px;" class="stack">
+              <div class="row-between">
+                <div><strong style="font-size:13px;">Gemini API key</strong><div style="font-size:11px;color:var(--accent);">Get Gemini key ↗</div></div>
+                <span class="badge b-ok">Saved (••••abcd)</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <input class="input" style="flex:1;min-width:160px;" type="password" placeholder="Paste a new key to replace…" />
+                <button class="btn">Replace key</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div class="row-between">
+              <div style="display:flex;gap:10px;align-items:center;"><span class="icon-box">✉</span><strong>Gmail sync token</strong></div>
+              <span class="badge b-ok">Active (••••1234)</span>
+            </div>
+            <div class="alert a-info">
+              <strong>Which Gmail account should run Apps Script?</strong><br/>
+              Install <code style="font-size:11px;">Code.gs</code> inside the exact Gmail account you want to sync. Uses <code>?authuser=</code> automatically.
+            </div>
+          </div>
+
+          <div class="card stack">
+            <div style="display:flex;gap:10px;align-items:center;"><span class="icon-box">☀</span><strong>Weather location &amp; timezone</strong></div>
+            <input class="input" placeholder="Type your city name…" />
+          </div>
+
+          <div class="card stack" style="border-color:rgba(185,28,28,0.35);">
+            <strong>⚠ Delete my account and data</strong>
+            <input class="input" placeholder="DELETE" />
+            <div><button class="btn btn-danger">🗑 Delete my account and data</button></div>
+          </div>
+        </div>
+      `,
+
+      login: () => `
+        <div class="standalone-wrap">
+          <div class="login-box stack" style="gap:18px;">
+            <div style="display:flex;justify-content:flex-end;">
+              <button class="icon-btn" onclick="toggleDark()" aria-label="Toggle theme">◐</button>
+            </div>
+            <div style="text-align:center;">
+              <span class="brand-mark" style="display:inline-flex;width:44px;height:44px;font-size:20px;">▦</span>
+              <h1 style="margin-top:10px;font-size:24px;">College Dashboard</h1>
+              <p class="sub">Open-source college workspace with your own data and API keys.</p>
+            </div>
+            <div class="card stack">
+              <strong>Sign in or create an account</strong>
+              <p class="sub" style="margin:0;">Uses Google only for your basic profile and email. Never asks for Gmail permission here.</p>
+              <button class="btn" style="width:100%;justify-content:center;height:42px;" onclick="go('home')">Continue with Google</button>
+              <p style="text-align:center;font-size:12px;color:var(--ink-muted);margin:0;">
+                By continuing, you agree to our <button class="back-link" style="margin:0;font-size:12px;" onclick="go('privacy')">Privacy policy</button>.
+              </p>
+            </div>
+          </div>
+        </div>
+      `,
+
+      privacy: () => `
+        <header class="app-header">
+          <div class="brand"><span class="brand-mark" style="display:inline-flex;">▦</span><span>College Dashboard</span></div>
+          <div class="header-right">
+            <button class="icon-btn" onclick="toggleDark()">◐</button>
+            <button class="back-link" style="margin:0;" onclick="go('home')">← Back</button>
+          </div>
+        </header>
+        <div class="standalone-wrap" style="padding-top:28px;">
+          <div class="privacy-box stack">
+            <div>
+              <h1>Privacy policy</h1>
+              <p class="sub">How College Dashboard stores, processes, and deletes your data.</p>
+            </div>
+            <div class="card"><strong>What data is stored</strong><p class="sub">Basic profile/email, settings, encrypted keys (last 4 only), hashed sync tokens, timetable, syllabus, emails (with ?authuser= link), todos, exams.</p></div>
+            <div class="card"><strong>AI providers</strong><p class="sub">Content is sent to Gemini or Groq using your own API key. OTP emails skipped; phone and roll numbers removed.</p></div>
+            <div class="card"><strong>Deleting your account</strong><p class="sub">Permanently delete your account and data anytime from Settings.</p></div>
+          </div>
+        </div>
+      `,
+    };
+
+    let current = "home";
+
+    function renderNav() {
+      const side = document.getElementById("side-nav");
+      side.innerHTML = NAV.map(
+        (n) => `<button class="nav-item ${current === n.id ? "active" : ""}" data-nav="${n.id}">${n.icon} <span>${n.label}</span></button>`
+      ).join("");
+      side.querySelectorAll("[data-nav]").forEach((el) =>
+        el.addEventListener("click", () => go(el.dataset.nav))
+      );
+
+      document.querySelectorAll(".bottom-nav .b-item").forEach((el) => {
+        el.classList.toggle("active", el.dataset.nav === current);
+      });
+      document.querySelectorAll(".side-bottom [data-nav]").forEach((el) => {
+        el.classList.toggle("active", el.dataset.nav === current);
+      });
+    }
+
+    function go(screen) {
+      current = screen;
+      document.querySelectorAll("#screen-btns .m-btn").forEach((b) =>
+        b.classList.toggle("active", b.dataset.screen === screen)
+      );
+      const isStandalone = screen === "login" || screen === "privacy";
+      document.getElementById("chrome-dashboard").classList.toggle("hidden", isStandalone);
+      document.getElementById("chrome-standalone").classList.toggle("hidden", !isStandalone);
+
+      if (isStandalone) {
+        document.getElementById("chrome-standalone").innerHTML = SCREENS[screen]();
+      } else {
+        document.getElementById("main-content").innerHTML = SCREENS[screen]();
+      }
+      renderNav();
+      document.getElementById("alerts-pop").classList.remove("open");
+    }
+
+    function toggleDark() {
+      const dark = document.documentElement.classList.toggle("dark");
+      document.getElementById("theme-toggle").textContent = dark ? "Light mode" : "Dark mode";
+      document.getElementById("side-theme").innerHTML = dark ? "☀ <span>Light mode</span>" : "◐ <span>Dark mode</span>";
+    }
+
+    document.querySelectorAll("#screen-btns .m-btn").forEach((b) =>
+      b.addEventListener("click", () => go(b.dataset.screen))
+    );
+    document.querySelectorAll(".bottom-nav .b-item, .side-bottom [data-nav]").forEach((b) =>
+      b.addEventListener("click", () => go(b.dataset.nav))
+    );
+
+    const frame = document.getElementById("frame");
+    document.getElementById("vp-desktop").addEventListener("click", (e) => {
+      frame.classList.remove("mobile");
+      e.target.classList.add("active");
+      document.getElementById("vp-mobile").classList.remove("active");
+    });
+    document.getElementById("vp-mobile").addEventListener("click", (e) => {
+      frame.classList.add("mobile");
+      e.target.classList.add("active");
+      document.getElementById("vp-desktop").classList.remove("active");
+    });
+
+    document.getElementById("theme-toggle").addEventListener("click", toggleDark);
+    document.getElementById("hdr-theme").addEventListener("click", toggleDark);
+    document.getElementById("side-theme").addEventListener("click", toggleDark);
+
+    // Bell popover
+    const bellPop = document.getElementById("alerts-pop");
+    document.getElementById("bell-btn").addEventListener("click", () => bellPop.classList.toggle("open"));
+    document.getElementById("pop-close").addEventListener("click", () => bellPop.classList.remove("open"));
+
+    // Quick jump
+    const jumpModal = document.getElementById("jump-modal");
+    const jumpList = document.getElementById("jump-list");
+    const allJump = [...NAV, { id: "settings", label: "Settings", icon: "⚙" }, { id: "privacy", label: "Privacy", icon: "🛡" }];
+    function renderJump(q = "") {
+      const items = allJump.filter((i) => i.label.toLowerCase().includes(q.toLowerCase()));
+      jumpList.innerHTML = items.map((i) =>
+        `<button class="nav-item" onclick="go('${i.id}');document.getElementById('jump-modal').classList.remove('open');">${i.icon} <span>${i.label}</span></button>`
+      ).join("") || `<div style="padding:14px;text-align:center;color:var(--ink-muted);font-size:13px;">No matching sections.</div>`;
+    }
+    document.getElementById("open-jump").addEventListener("click", () => {
+      renderJump("");
+      jumpModal.classList.add("open");
+      document.getElementById("jump-input").value = "";
+      document.getElementById("jump-input").focus();
+    });
+    document.getElementById("jump-close").addEventListener("click", () => jumpModal.classList.remove("open"));
+    document.getElementById("jump-input").addEventListener("input", (e) => renderJump(e.target.value));
+    jumpModal.addEventListener("click", (e) => { if (e.target === jumpModal) jumpModal.classList.remove("open"); });
+
+    go("home");
+  </script>
+</body>
+</html>
